@@ -16,7 +16,14 @@ MODEL_NUM_RE = re.compile(r"model/(\d+)")
 FILE_ITEMS_JS = r"""
 JSON.stringify([...document.querySelectorAll('.ant-dropdown-menu-item')].map(e => {
   const r = e.getBoundingClientRect();
-  return {path: (e.innerText||'').trim(), visible: r.width > 2 && r.height > 2,
+  // antd 关闭动画可能停住：节点仍有尺寸，但父层已 pointer-events:none
+  // 且带 slide-up-leave。它不会拦截点击，不能算“菜单还开着”。
+  const box = e.closest('.ant-dropdown');
+  const leaving = !!(box && (box.className.includes('-leave')
+      || getComputedStyle(box).pointerEvents === 'none'
+      || getComputedStyle(e).pointerEvents === 'none'));
+  return {path: (e.innerText||'').trim(),
+          visible: !leaving && r.width > 2 && r.height > 2,
           x: r.x + r.width/2, y: r.y + r.height/2};
 }).filter(x => x.path))
 """
