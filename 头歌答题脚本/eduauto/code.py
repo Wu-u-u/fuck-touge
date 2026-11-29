@@ -352,6 +352,9 @@ def click_code_file(page: Page, path: str, timeout: float = 5,
         uri = _resolve_active_model(page, path, model_map)
         if uri:
             return uri
+        # 连续切换文件时平台偶发不响应鼠标；收起后下一轮重新 hover/展开，
+        # 避免拿着已失效/被 re-render 的菜单继续点。
+        close_file_menu(page)
         time.sleep(0.5)
     return None
 
