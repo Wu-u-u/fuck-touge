@@ -160,9 +160,16 @@ def close_file_menu(page: Page) -> None:
         pos = page.ws.eval_json(FILE_TRIGGER_JS)     # 兜底：点一下触发器
         if pos:
             page.ws.mouse_click(pos["x"], pos["y"])
-            time.sleep(0.3)
+            # 点击后鼠标仍停在触发器上，hover 会立刻把菜单重新打开；
+            # 必须移开再判断，否则会误判为“收不起来”。
+            page.ws.mouse_move(20, 400)
+            time.sleep(0.5)
+            if not any(it.get("visible") for it in _file_items(page)):
+                return True
     # 有些平台的 antd Dropdown 不响应 hover/触发器点击，Escape 是最后的正常关闭手段
     try:
+        page.ws.mouse_move(20, 400)
+        time.sleep(0.2)
         for typ in ("keyDown", "keyUp"):
             page.ws.call("Input.dispatchKeyEvent", {
                 "type": typ, "key": "Escape", "code": "Escape",

@@ -365,7 +365,7 @@ with fast_sleep(), contextlib.redirect_stdout(io.StringIO()):
     ws6.on_move = lambda: None                        # 移开也没收：走点击触发器兜底
     ws6.on_click = lambda: setattr(ws6, "items", [])  # 点触发器后收起
     code.close_file_menu(FakePage(ws6))
-check("点击触发器收起成功", len(ws6.moves) == 1 and len(ws6.clicks) == 1,
+check("点击触发器收起成功", len(ws6.moves) >= 1 and len(ws6.clicks) == 1,
       f"moves={ws6.moves} clicks={ws6.clicks}")
 
 print(f"\n{passed} passed, {failed} failed")
