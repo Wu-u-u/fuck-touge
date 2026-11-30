@@ -290,7 +290,7 @@ def run_harvest_abort(tmp_dir: Path):
         "current_course": lambda browser, cfg: Course(
             "第一章", "abc", "https://cls.test/classrooms/abc/shixun_homework", arch),
         "ensure_login": lambda browser, ws=None, **k: None,
-        "list_classroom_cards": lambda page: [
+        "list_classroom_cards": lambda page, **kwargs: [
             {"name": "第一章", "hasStart": True, "closed": False, "done": 1, "total": 1}],
         "classroom_page": lambda b, cfg, old=None, url=None: FlowPage(
             ws, {"id": "cls-1", "url": "https://cls.test/classrooms/abc/shixun_homework"}),
