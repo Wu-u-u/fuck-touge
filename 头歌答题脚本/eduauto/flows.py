@@ -1083,9 +1083,12 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
     script_status.set_state("running", "准备运行")
     script_status.set_context(course=course.name, chapter="", level="")
 
+    card_done: dict[str, int] = {}
     if not args.chapter:
         cards = (list_classroom_cards(classroom, all_pages=True)
                  if getattr(classroom, "ws", None) is not None else [])
+        for c in cards:
+            card_done[norm(str(c.get("name") or ""))] = int(c.get("done") or 0)
         todo = _filter_todo_by_cards(todo, cards)
         if not todo:
             log("所有章节都已完成或在档案里标了 skip，没有需要打开的页面。")
@@ -1184,6 +1187,11 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
         if idx >= len(todo) or idx in preload_threads:
             return
         ch = todo[idx]
+        # 部分进度章节的第一关可能已通过；预加载会把已通过关卡重新填一遍，
+        # 接管后容易和旧结果面板/旧关卡状态打架。只预加载全新章节。
+        if card_done.get(norm(ch.name), 0) > 0:
+            log(f"  · {ch.name} 已有进度，跳过预加载")
+            return
 
         def worker():
             p = prepare_chapter(browser, cfg, course, ch)
