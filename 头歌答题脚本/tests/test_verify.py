@@ -2,9 +2,11 @@
 """章末详情复核：提交成功≠满分。"""
 import sys
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import eduauto.flows as flows  # noqa: E402
+from eduauto import answers  # noqa: E402
 from eduauto.archive import Chapter  # noqa: E402
 
 passed = failed = 0
@@ -83,6 +85,28 @@ finally:
 
 check("提交成功但详情显示未满分时不误报完成",
       ret["done"] == 0 and ret["failed"] == 1, repr(ret))
+
+class WaitPage:
+    def state(self):
+        return {"index": 1, "url": "u", "popup": False, "failMsgs": 0}
+    class ws:
+        @staticmethod
+        def eval(expr):
+            return True
+
+
+wait_ctx = {"index0": 1, "url0": "u", "fail0": 0, "is_last": True,
+            "test_result0": "same"}
+old_panel = {"cls": "test-result success", "text": "same", "new": False}
+new_panel = {"cls": "test-result success", "text": "same", "new": True}
+with mock.patch.object(answers, "read_test_result", return_value=old_panel), \
+     mock.patch.object(answers, "probe_state", return_value={"toasts": []}):
+    out_old = answers.wait_outcome(WaitPage(), wait_ctx, 0.6)
+with mock.patch.object(answers, "read_test_result", return_value=new_panel), \
+     mock.patch.object(answers, "probe_state", return_value={"toasts": []}):
+    out_new = answers.wait_outcome(WaitPage(), wait_ctx, 0.6)
+check("旧 success 面板不当作本次提交", out_old["kind"] == "timeout", repr(out_old))
+check("新 success 面板当作本次提交", out_new["kind"] == "submitted", repr(out_new))
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

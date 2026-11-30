@@ -15,7 +15,8 @@ from eduauto.page import Page
 from eduauto.archive import (Chapter, find_level, load_answers, sync_chapter_name,
                              write_back_answers, write_scan_skeleton)
 from eduauto.util import die, fmt_secs, log, norm
-from eduauto.answers import answer_to_toml, read_saved_answer, read_test_result, wait_outcome
+from eduauto.answers import (answer_to_toml, mark_test_result, read_saved_answer,
+                            read_test_result, wait_outcome)
 from eduauto.ai import AIError, draft_answer, record_operation
 from eduauto.browser import classroom_page, ensure_browser, ensure_login, stop_browser
 from eduauto.config import load_course_order, load_state, remember_course_order, setup_slot
@@ -862,6 +863,7 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                 stats["failed"] += 1
                 die(f"第{idx}关「{lname}」代码文件下拉无法收起，"
                     "评测按钮会被遮罩挡住，已暂停；请手动关闭下拉后重试。")
+            mark_test_result(page)
             log("    点「评测」…")
             if not page.click_eval():
                 stats["failed"] += 1

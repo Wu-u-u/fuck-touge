@@ -39,12 +39,22 @@ JSON.stringify((function(){
     return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden';
   });
   if (!el) return null;
-  return {cls: String(el.className || ''), text: (el.innerText || '').trim().slice(0, 200)};
+  return {cls: String(el.className || ''), text: (el.innerText || '').trim().slice(0, 200),
+          new: !el.hasAttribute('data-ft-probe')};
 })())
 """)
     except cdp.CDPError:
         return None
     return val if isinstance(val, dict) and val.get("text") else None
+
+
+def mark_test_result(page: Page) -> None:
+    """给当前已有结果面板打标记，用来区分本次评测新节点。"""
+    try:
+        page.ws.eval("document.querySelectorAll('.test-result').forEach("
+                     "e => e.setAttribute('data-ft-probe','1'))")
+    except (cdp.CDPError, AttributeError):
+        pass
 
 
 def wait_outcome(page: Page, ctx: dict, timeout: float) -> dict:
@@ -73,10 +83,10 @@ def wait_outcome(page: Page, ctx: dict, timeout: float) -> dict:
         pr = probe_state(page.ws)
         tr = read_test_result(page)
         toast_text = " ".join(list(pr.get("toasts", [])))
-        # 新平台「提交结果」面板：部分判断题/选择题在进入关卡时就已存在
-        # 一个 success 面板（尤其 AI 通识/重复评测），点完评测文本不会变化。
-        # 因此只要点击后仍是 success 面板就算本次已提交；分数交给详情页复核。
-        if tr and "success" in str(tr.get("cls", "")):
+        # 只看“本次新产生”的 success 面板：旧面板可能从上一关/上一次提交
+        # 一直留在页面上，不能因为文本没变就当成本次评测成功。
+        if tr and "success" in str(tr.get("cls", "")) and (
+                tr.get("new") or tr.get("text") != ctx.get("test_result0")):
             has_next = bool(page.ws.eval(
                 "!!([...document.querySelectorAll('a,button')].find(e=>"
                 "(e.innerText||'').trim()==='下一关' && "
