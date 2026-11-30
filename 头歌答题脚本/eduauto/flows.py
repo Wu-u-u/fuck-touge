@@ -330,7 +330,7 @@ def cmd_harvest(args, cfg: dict) -> None:
         unmatched = [pat for pat in args.chapter if not _in_archive(pat)]
         if unmatched:
             classroom = classroom_page(browser, cfg, old=classroom, url=course.classroom)
-            for card in list_classroom_cards(classroom):
+            for card in list_classroom_cards(classroom, all_pages=True):
                 cn = norm(card["name"])
                 if cn in covered:
                     continue
@@ -349,7 +349,7 @@ def cmd_harvest(args, cfg: dict) -> None:
     else:
         classroom = classroom_page(browser, cfg, old=classroom, url=course.classroom)
         targets = []
-        for c in list_classroom_cards(classroom):
+        for c in list_classroom_cards(classroom, all_pages=True):
             hits = _book_matches(chapters, c["name"])
             if len(hits) > 1:
                 log(f"  ! 卡片「{c['name']}」匹配到 {len(hits)} 个档案章节，"
@@ -393,7 +393,7 @@ def cmd_harvest(args, cfg: dict) -> None:
         classroom = classroom_page(browser, cfg, old=classroom, url=course.classroom)
         if card is None:
             # 显式指定档案章节时，先等卡片渲染出来并唯一匹配，避免课堂进度读成 0
-            card = _match_card(list_classroom_cards(classroom), name)
+            card = _match_card(list_classroom_cards(classroom, all_pages=True), name)
             if card and card.get("closed"):
                 log("  ! 已截止（只能查看作品）——跳过，不建骨架、不采集")
                 continue
