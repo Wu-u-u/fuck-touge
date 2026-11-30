@@ -405,7 +405,7 @@ def _fake_prepare(browser, cfg, course, ch):
             {"index": 1, "name": "L1", "hasEditor": False, "choiceCount": 1})
 
 
-def _fake_process(browser, classroom, cfg, ch, rows, stats=None, preopened=None):
+def _fake_process(browser, classroom, cfg, ch, rows, stats=None, preopened=None, **kwargs):
     _events.append(("process", ch.name,
                     preopened[0].get("id") if preopened else None))
     stats = stats or {"done": 0, "skipped": 0, "failed": 0}
@@ -497,7 +497,7 @@ _missing_chs = [
              "levels": [{"name": "L1", "answer": "A", "type": "choice"}]}),
 ]
 _missing_events = []
-def _missing_process(browser, classroom, cfg, ch, rows, stats=None, preopened=None):
+def _missing_process(browser, classroom, cfg, ch, rows, stats=None, preopened=None, **kwargs):
     _missing_events.append(ch.name)
     s = stats or {"done": 0, "skipped": 0, "failed": 0, "missing": 0}
     s["done"] += 1
@@ -546,7 +546,7 @@ _keep_chs = [
              "levels": [{"name": "L1", "answer": "A", "type": "choice"}]}),
 ]
 _keep_events = []
-def _keep_process(browser, classroom, cfg, ch, rows, stats=None, preopened=None):
+def _keep_process(browser, classroom, cfg, ch, rows, stats=None, preopened=None, **kwargs):
     _keep_events.append(ch.name)
     if ch.name == "失败章":
         raise SystemExit(2)

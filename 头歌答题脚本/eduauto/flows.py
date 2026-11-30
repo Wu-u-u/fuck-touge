@@ -704,7 +704,8 @@ def _ai_fill_answer(page: Page, st: dict, lv, ch: Chapter, idx: int, cfg: dict) 
 def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     ch: Chapter, status: list[dict],
                     stats: "dict | None" = None,
-                    preopened: "tuple[dict, Page, dict] | None" = None) -> dict:
+                    preopened: "tuple[dict, Page, dict] | None" = None,
+                    course=None) -> dict:
     """跑完一章。返回统计 {done, skipped, failed}。
 
     stats 可传外部汇总里已就位的 dict（cmd_run 这样用）：本章中途 die 退出时，
@@ -900,6 +901,41 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                 die(f"第{idx}关评测已通过，但页面无法进入下一关，已暂停。")
             st = nxt
             log(f"    （本关用时 {time.time() - t_level:.1f} 秒）")
+        # 「提交成功」不等于满分：选择题可能是部分分。章末回详情页复核一次，
+        # 避免把 3/4 误报成 4/4；分数更新有延迟时再等 2 秒复查。
+        time.sleep(1.0)
+        if course is None:
+            log("  ! 缺少 course 上下文，跳过章末详情复核")
+            ok = True
+            return stats
+        verified = scrape_status(
+            browser, classroom,
+            course.classroom + f"/{ch.homework_id}/detail?tabs=1",
+            expect=len(ch.levels),
+        )
+        def _unpassed(rows_: list[dict]) -> list:
+            return [lv.name for i, lv in enumerate(ch.levels, 1)
+                    if not lv.skip and not is_passed_row(row_at(rows_, i, lv.name))]
+        bad = _unpassed(verified) if verified else []
+        if bad or not verified:
+            time.sleep(2.0)
+            again = scrape_status(
+                browser, classroom,
+                course.classroom + f"/{ch.homework_id}/detail?tabs=1",
+                expect=len(ch.levels),
+            )
+            if again:
+                verified = again
+                bad = _unpassed(verified)
+        if not verified:
+            stats["failed"] += 1
+            log("  ! 章末复核没能读到详情页，无法确认是否满分")
+        elif bad:
+            stats["failed"] += len(bad)
+            stats["done"] = max(0, stats["done"] - len(bad))
+            log("  ! 平台复核仍未满分：" + "、".join(bad))
+        else:
+            log("  ✓ 平台复核：本章关卡均已满分")
         ok = True
         return stats
     except ChapterIncomplete:
@@ -1122,13 +1158,14 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
         if prepared is not None:
             _, ptarget, ppage, pstate = prepared
             ret = process_chapter(browser, classroom, cfg, ch, rows,
-                                  stats=stats, preopened=(ptarget, ppage, pstate))
+                                  stats=stats, preopened=(ptarget, ppage, pstate),
+                                  course=course)
         else:
             # 只有真的要跑时，才开一个干净的课堂页去点「开始学习」
             entry_classroom = classroom_page(browser, cfg, url=course.classroom)
             try:
                 ret = process_chapter(browser, entry_classroom, cfg, ch, rows,
-                                      stats=stats)
+                                      stats=stats, course=course)
             finally:
                 if entry_classroom.target.get("id"):
                     browser.close_target(entry_classroom.target["id"])
