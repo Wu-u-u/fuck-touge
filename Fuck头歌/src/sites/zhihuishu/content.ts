@@ -25,6 +25,7 @@ import {
 import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, textOf, visible } from "./quiz-dom";
 import { findVideo, isStudyPage } from "./page";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "./review";
+import { bestQualityIndex, qualityRank } from "./quality";
 import { watchAdvanced } from "./watch";
 import { toast } from "../../ui/toast";
 
@@ -489,17 +490,24 @@ const applyQuality = async (): Promise<void> => {
     await click(box, "清晰度菜单");
     await sleep(350);
   }
-  const smooth = document.querySelector<HTMLElement>(".line1bq");
-  if (!visible(smooth)) {
+  const menu = box.closest<HTMLElement>("[class*='defini'], [class*='quality']")?.parentElement
+    || box.parentElement || document.body;
+  const candidates = [...menu.querySelectorAll<HTMLElement>("li, .line1bq, a, div, span")]
+    .filter(visible)
+    .map((el) => ({ el, label: textOf(el) }))
+    .filter(({ el, label }) => label.length <= 16 && qualityRank(label) !== null);
+  const best = candidates[bestQualityIndex(candidates.map(({ label }) => label))]?.el;
+  if (!best) {
     if (!qualityWarned) {
       qualityWarned = true;
-      pushLog("warn", "未找到流畅画质选项，保持默认画质");
+      pushLog("warn", "未找到流畅/清晰度选项，保持默认画质");
     }
     return;
   }
-  if (await click(smooth, "流畅画质")) {
+  const label = textOf(best);
+  if (await click(best, label === "流畅" ? "流畅画质" : `最低画质 ${label}`)) {
     qualityApplied = true;
-    pushLog("info", "已通过播放器菜单设置流畅画质");
+    pushLog("info", `已通过播放器菜单设置${label === "流畅" ? "流畅画质" : `最低画质 ${label}`}`);
   }
 };
 

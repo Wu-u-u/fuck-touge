@@ -16,6 +16,7 @@ import {
   parseCorrectAnswer,
 } from "../../src/sites/zhihuishu/types";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "../../src/sites/zhihuishu/review";
+import { bestQualityIndex, qualityRank } from "../../src/sites/zhihuishu/quality";
 import { isStudyPage } from "../../src/sites/zhihuishu/page";
 import { watchAdvanced } from "../../src/sites/zhihuishu/watch";
 
@@ -136,5 +137,18 @@ describe("zhihuishu page/watch helpers", () => {
     expect(watchAdvanced({ ...ok, visible: false })).toBe(false);
     expect(watchAdvanced({ ...ok, current: 1 })).toBe(false);
     expect(watchAdvanced({ ...ok, current: 8 })).toBe(false);
+  });
+});
+
+describe("zhihuishu quality picker", () => {
+  it("prefers smooth, otherwise the lowest available resolution", () => {
+    expect(qualityRank("流畅")).toBe(0);
+    expect(qualityRank("480P")).toBe(480);
+    expect(qualityRank("720P")).toBe(720);
+    expect(qualityRank("高清 720P")).toBeNull();
+    expect(bestQualityIndex(["720P", "480P"])).toBe(1);
+    expect(bestQualityIndex(["720P", "流畅", "480P"])).toBe(1);
+    expect(bestQualityIndex(["720P", "高清"])).toBe(0);
+    expect(bestQualityIndex([])).toBe(-1);
   });
 });
