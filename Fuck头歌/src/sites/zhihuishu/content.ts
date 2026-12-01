@@ -369,10 +369,20 @@ const completed = (video: HTMLVideoElement): boolean => {
 type NextChoice = { el: HTMLElement; completed: boolean };
 
 const findNext = (allowCompleted: boolean): NextChoice | null => {
-  const items = [...document.querySelectorAll<HTMLElement>(".clearfix.video, [class*='video-item']")]
+  const modernRoots = [...document.querySelectorAll<HTMLElement>("[class*='chapter-content-sec']")]
+    .filter((el) => visible(el) && /^\d+(?:[.．]\d+){2,}\s/.test(textOf(el)));
+  const modern = modernRoots
+    .filter((el) => !modernRoots.some((other) => other !== el && el.contains(other)))
+    .filter((el, index, all) => all.findIndex((other) => textOf(other) === textOf(el)) === index);
+  const legacy = [...document.querySelectorAll<HTMLElement>(".clearfix.video, [class*='video-item']")]
     .filter(visible);
+  const items = modern.length ? modern : legacy;
   if (items.length) {
-    const current = items.findIndex((item) => item.classList.contains("current_play") || /current_play/.test(item.className));
+    let current = items.findIndex((item) => /(^|\s)(active|current|selected|is-active|is-current|playing)(\s|$)/.test(item.className));
+    if (current < 0) {
+      const chapter = chapterText().replace(/已完成|未完成|已学完|学习中|播放中/g, "").trim();
+      if (chapter) current = items.findIndex((item) => textOf(item).includes(chapter.slice(0, 12)));
+    }
     const ordered = current >= 0
       ? items.slice(current + 1).concat(items.slice(0, current))
       : items.slice();
