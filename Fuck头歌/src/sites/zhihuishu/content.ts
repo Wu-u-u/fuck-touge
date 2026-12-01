@@ -26,6 +26,7 @@ import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTit
 import { findVideo, isStudyPage } from "./page";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "./review";
 import { watchAdvanced } from "./watch";
+import { toast } from "../../ui/toast";
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -275,13 +276,13 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
     if (config.mode === "quick") {
       if (await click(options[0], "快速选项")) {
         await sleep(250);
-        await finishQuiz(dialog, "快速作答完成");
+        await finishQuiz(dialog, "快速作答完成 😋");
       }
       return;
     }
     if (answer.length) {
       if (await applyAnswer(dialog, answer, options)) {
-        await finishQuiz(dialog, `已按正确答案 ${answer.join("")} 作答`);
+        await finishQuiz(dialog, `已按正确答案 ${answer.join("")} 作答 😋`);
       } else {
         await finishQuiz(dialog, "答案无法映射到选项，已关闭");
       }
@@ -298,7 +299,7 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
     if (quizStage === 1 && Date.now() - quizAt >= 700) {
       const late = parseCorrectAnswer(scopeText());
       if (late.length && (await applyAnswer(dialog, late, options))) {
-        await finishQuiz(dialog, `已按正确答案 ${late.join("")} 修正`);
+        await finishQuiz(dialog, `已按正确答案 ${late.join("")} 修正 😋`);
         return;
       }
       const submit = findSubmit(dialog);
@@ -318,23 +319,24 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
         const right = correctOptionIndexes(dialog);
         const labels = right.map((index) => optionTexts(options)[index]).filter(Boolean);
         if (result.classList.contains("is-right")) {
-          await finishQuiz(dialog, "已提交，平台判定正确");
+          await finishQuiz(dialog, "已提交，平台判定正确 😋");
         } else if (labels.length) {
           pushLog("warn", `已提交，平台判定错误；正确答案：${labels.join(" ")}`);
-          await finishQuiz(dialog, "已提交（平台判定错误）");
+          await finishQuiz(dialog, "已提交（平台判定错误）😋");
         } else {
           pushLog("warn", "已提交，但未读到正确选项");
-          await finishQuiz(dialog, "已提交（结果未知）");
+          await finishQuiz(dialog, "已提交（结果未知）😋");
         }
         return;
       }
       const late = parseCorrectAnswer(scopeText());
       if (late.length && (await applyAnswer(dialog, late, options))) {
-        await finishQuiz(dialog, `已按正确答案 ${late.join("")} 修正`);
+        await finishQuiz(dialog, `已按正确答案 ${late.join("")} 修正 😋`);
       } else {
-        writeStatus("quiz", "未读到正确答案，保留弹题等待人工处理");
-        pushLog("warn", "弹题没有回显正确答案，未自动关闭");
-        quizStage = 3;
+        // 平台不回显答案时不再干等，随机选项已经选过，直接提示并提交/关闭。
+        toast("平台未回显正确答案，已随机选择 😋");
+        pushLog("warn", "平台未回显正确答案，已随机选择 😋");
+        await finishQuiz(dialog, "未回显答案，已随机选择 😋");
       }
     }
   } finally {
