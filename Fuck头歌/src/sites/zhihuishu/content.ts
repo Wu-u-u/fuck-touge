@@ -23,22 +23,11 @@ import {
   type ZhsWatch,
 } from "./types";
 import { findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, textOf, visible } from "./quiz-dom";
+import { findVideo, isStudyPage } from "./page";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "./review";
+import { watchAdvanced } from "./watch";
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-
-const findVideo = (): HTMLVideoElement | null => {
-  const direct = document.querySelector("video");
-  if (visible(direct)) return direct as HTMLVideoElement;
-  for (const iframe of document.querySelectorAll("iframe")) {
-    try {
-      const doc = iframe.contentDocument;
-      const nested = doc?.querySelector("video") ?? null;
-      if (visible(nested)) return nested as HTMLVideoElement;
-    } catch (e) {}
-  }
-  return null;
-};
 
 const optionTexts = (options: HTMLElement[]): string[] =>
   options.map((option) => textOf(option).replace(/^[A-Ha-h][.、．:：]\s*/, ""));
@@ -568,13 +557,14 @@ const saveWatch = (force = false): void => {
 const accumulateWatch = (video: HTMLVideoElement | null): void => {
   const now = Date.now();
   const current = video?.currentTime || 0;
-  const advanced = !!video && current > lastVideoTime + 0.01 && current - lastVideoTime < 5;
+  const active = !!video && watchAdvanced({
+    paused: video.paused,
+    readyState: video.readyState,
+    visible: document.visibilityState === "visible",
+    current,
+    last: lastVideoTime,
+  });
   lastVideoTime = current;
-  const active = !!video
-    && !video.paused
-    && video.readyState >= 2
-    && document.visibilityState === "visible"
-    && advanced;
   if (!active) {
     lastWatchAt = 0;
     return;
@@ -596,6 +586,11 @@ const tick = async (): Promise<void> => {
   if (isBlockedPage()) {
     lastWatchAt = 0;
     writeStatus("blocked", "检测到安全验证，已暂停，请手动完成");
+    return;
+  }
+  if (!isStudyPage(location.href)) {
+    lastWatchAt = 0;
+    writeStatus("idle", "等待进入课程页");
     return;
   }
   const quiz = findQuiz();

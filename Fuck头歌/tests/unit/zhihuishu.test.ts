@@ -16,6 +16,8 @@ import {
   parseCorrectAnswer,
 } from "../../src/sites/zhihuishu/types";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "../../src/sites/zhihuishu/review";
+import { isStudyPage } from "../../src/sites/zhihuishu/page";
+import { watchAdvanced } from "../../src/sites/zhihuishu/watch";
 
 describe("zhihuishu config/status", () => {
   it("normalizes config and keeps safe speed", () => {
@@ -100,9 +102,11 @@ describe("zhihuishu review completed lesson", () => {
     };
     expect(shouldRestartReview(base)).toBe(true);
     expect(shouldRestartReview({ ...base, restartedKey: base.lessonKey })).toBe(false);
+    expect(shouldRestartReview({ ...base, platformCompleted: false })).toBe(false);
     expect(shouldAdvanceOnComplete(true, base.lessonKey, base.lessonKey, false)).toBe(false);
     expect(shouldAdvanceOnComplete(true, base.lessonKey, base.lessonKey, true)).toBe(true);
     expect(shouldAdvanceOnComplete(false, base.lessonKey, base.lessonKey, false)).toBe(true);
+    expect(shouldAdvanceOnComplete(true, "8.5 未完成", "", false)).toBe(true);
   });
 
   it("detects real video end independently of the platform progress bar", () => {
@@ -110,5 +114,25 @@ describe("zhihuishu review completed lesson", () => {
     expect(isVideoAtEnd(0, 120, false)).toBe(false);
     expect(isVideoAtEnd(1, 0, false)).toBe(false);
     expect(isVideoAtEnd(1, 120, true)).toBe(true);
+  });
+});
+
+describe("zhihuishu page/watch helpers", () => {
+  it("only starts monitoring on the course study path", () => {
+    expect(isStudyPage("https://studyvideoh5.zhihuishu.com/stuStudy?x=1")).toBe(true);
+    expect(isStudyPage("https://studyvideoh5.zhihuishu.com/stuStudy/")).toBe(true);
+    expect(isStudyPage("https://onlineweb.zhihuishu.com/onlinestuh5")).toBe(false);
+    expect(isStudyPage("https://studyvideoh5.zhihuishu.com/")).toBe(false);
+    expect(isStudyPage("not a url")).toBe(false);
+  });
+
+  it("does not count buffering, hidden frames, pauses or seeks", () => {
+    const ok = { paused: false, readyState: 4, visible: true, current: 2, last: 1 };
+    expect(watchAdvanced(ok)).toBe(true);
+    expect(watchAdvanced({ ...ok, paused: true })).toBe(false);
+    expect(watchAdvanced({ ...ok, readyState: 1 })).toBe(false);
+    expect(watchAdvanced({ ...ok, visible: false })).toBe(false);
+    expect(watchAdvanced({ ...ok, current: 1 })).toBe(false);
+    expect(watchAdvanced({ ...ok, current: 8 })).toBe(false);
   });
 });
