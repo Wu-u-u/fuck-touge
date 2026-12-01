@@ -2,8 +2,10 @@
 import { visible } from "./quiz-dom";
 
 export const findVideo = (doc: Document = document, depth = 2): HTMLVideoElement | null => {
-  const direct = doc.querySelector<HTMLVideoElement>("video");
-  if (visible(direct)) return direct;
+  // 新版 video.js 页面可能先渲染一个隐藏的占位 video，不能只看第一个。
+  for (const direct of doc.querySelectorAll<HTMLVideoElement>("video")) {
+    if (visible(direct)) return direct;
+  }
   if (depth <= 0) return null;
   for (const iframe of doc.querySelectorAll("iframe")) {
     try {

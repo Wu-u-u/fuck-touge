@@ -24,6 +24,12 @@ describe("zhihuishu video lookup", () => {
     expect(findVideo()).toBe(video);
   });
 
+  it("skips a hidden first video and finds the playing one", () => {
+    document.body.innerHTML = '<video id="hidden" style="display:none"></video><video id="playing"></video>';
+    document.querySelectorAll("video").forEach(layout);
+    expect(findVideo()?.id).toBe("playing");
+  });
+
   it("prefers a visible top-level video", () => {
     document.body.innerHTML = '<video id="top"></video><iframe></iframe>';
     const top = document.querySelector("video")!;

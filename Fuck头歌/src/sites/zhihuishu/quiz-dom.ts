@@ -115,6 +115,37 @@ const closeSized = (el: HTMLElement): boolean => {
     && getComputedStyle(el).pointerEvents !== "none";
 };
 
+const modalOf = (dialog: HTMLElement): HTMLElement | null => {
+  const rect = dialog.getBoundingClientRect();
+  let node = dialog.parentElement;
+  for (let i = 0; node && node !== dialog.ownerDocument.body && i < 8; i++, node = node.parentElement) {
+    const r = node.getBoundingClientRect();
+    if (r.width > rect.width + 40 && r.height > rect.height + 40
+      && r.width < window.innerWidth * 0.98 && r.height < window.innerHeight * 0.98) return node;
+  }
+  return null;
+};
+
+/** 新版 AI 随堂练习的 X 可能没有 class/文字；用弹题弹窗右上角小元素兜底。 */
+const findCornerClose = (dialog: HTMLElement): HTMLElement | null => {
+  const modal = modalOf(dialog);
+  if (!modal) return null;
+  const box = modal.getBoundingClientRect();
+  const candidates = [...modal.querySelectorAll<HTMLElement>("*")]
+    .filter((el) => {
+      const r = el.getBoundingClientRect();
+      return visible(el) && r.width > 0 && r.width <= 56 && r.height > 0 && r.height <= 56
+        && r.right > box.right - 90 && r.top < box.top + 90
+        && !/AI随堂练习|正确答案|提交作答|已提交|回答正确|回答错误/.test(textOf(el));
+    });
+  return candidates
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return { el, d: (r.right - box.right) ** 2 + (r.top - box.top) ** 2 };
+    })
+    .sort((a, b) => a.d - b.d)[0]?.el || null;
+};
+
 /** 从弹题根节点向上逐层找关闭控件；AI 小智的按钮常在题目内容根节点的兄弟/父节点里。 */
 export const findClose = (dialog: HTMLElement): HTMLElement | null => {
   const doc = dialog.ownerDocument;
@@ -156,5 +187,5 @@ export const findClose = (dialog: HTMLElement): HTMLElement | null => {
     const leaves = textMatches.filter((el) => !textMatches.some((other) => other !== el && el.contains(other)));
     if (leaves.length) return pickNearest(leaves);
   }
-  return null;
+  return findCornerClose(dialog);
 };

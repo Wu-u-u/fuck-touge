@@ -2,6 +2,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf } from "../../src/sites/zhihuishu/quiz-dom";
 
+const rectAt = (el: Element, left: number, top: number, width: number, height: number): void => {
+  el.getBoundingClientRect = () => ({
+    x: left, y: top, left, top, right: left + width, bottom: top + height,
+    width, height, toJSON: () => ({}),
+  }) as DOMRect;
+};
+
 const layout = (el: Element): void => {
   el.getBoundingClientRect = () => ({
     x: 0, y: 0, left: 0, top: 0, right: 120, bottom: 24,
@@ -74,5 +81,25 @@ describe("zhihuishu quiz DOM", () => {
     expect(dialog).not.toBeNull();
     const close = findClose(dialog!);
     expect(close?.className).toBe("close");
+  });
+
+  it("finds an unlabeled X at the modal top-right", () => {
+    document.body.innerHTML = `
+      <div class="modal">
+        <div class="question-card">
+          <div class="q">AI随堂练习</div>
+          <label><input type="radio"> A</label>
+          <label><input type="radio"> B</label>
+        </div>
+        <div id="x">×</div>
+      </div>`;
+    const modal = document.querySelector(".modal")!;
+    const card = document.querySelector<HTMLElement>(".question-card")!;
+    const x = document.querySelector<HTMLElement>("#x")!;
+    rectAt(modal, 100, 100, 900, 500);
+    rectAt(card, 140, 160, 800, 300);
+    rectAt(x, 960, 110, 24, 24);
+    document.querySelectorAll("input,label,.q").forEach((el) => rectAt(el, 150, 170, 80, 24));
+    expect(findClose(card)?.id).toBe("x");
   });
 });
