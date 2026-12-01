@@ -22,7 +22,7 @@ import {
   type ZhsStatus,
   type ZhsWatch,
 } from "./types";
-import { findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, textOf, visible } from "./quiz-dom";
+import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, textOf, visible } from "./quiz-dom";
 import { findVideo, isStudyPage } from "./page";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "./review";
 import { watchAdvanced } from "./watch";
@@ -37,6 +37,7 @@ const selected = (option: HTMLElement): boolean => {
     const input = option.querySelector("input") as HTMLInputElement | null;
     if (input) return input.checked;
   }
+  if (option.querySelector(".prefix.is-checked, .is-checked, .selected, .checked")) return true;
   return /(^|\s)(active|selected|checked|is-checked|topic-item-active)(\s|$)/.test(option.className);
 };
 
@@ -235,7 +236,7 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
     || dialog;
   const scopeText = () => textOf(scope);
   const title = normalizeQuizTitle(
-    textOf(dialog.querySelector(".topic-title, .topic-content, .question-topic")) || body,
+    textOf(dialog.querySelector(".topic-title, .topic-content, .question-topic, .question-title")) || body,
   );
   const page = textOf(dialog.querySelector(".el-pager .number.active"));
   const key = `${page}|${title}|${optionTexts(options).join("|")}`;
@@ -262,7 +263,7 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
     }
     return;
   }
-  if (quizAttempts >= 4) {
+  if (quizAttempts >= 8) {
     await finishQuiz(dialog, "弹题超过重试次数，已关闭");
     return;
   }
@@ -312,6 +313,21 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
       return;
     }
     if (quizStage === 2 && Date.now() - quizAt >= 1200) {
+      const result = dialog.querySelector(".answer-container");
+      if (result) {
+        const right = correctOptionIndexes(dialog);
+        const labels = right.map((index) => optionTexts(options)[index]).filter(Boolean);
+        if (result.classList.contains("is-right")) {
+          await finishQuiz(dialog, "已提交，平台判定正确");
+        } else if (labels.length) {
+          pushLog("warn", `已提交，平台判定错误；正确答案：${labels.join(" ")}`);
+          await finishQuiz(dialog, "已提交（平台判定错误）");
+        } else {
+          pushLog("warn", "已提交，但未读到正确选项");
+          await finishQuiz(dialog, "已提交（结果未知）");
+        }
+        return;
+      }
       const late = parseCorrectAnswer(scopeText());
       if (late.length && (await applyAnswer(dialog, late, options))) {
         await finishQuiz(dialog, `已按正确答案 ${late.join("")} 修正`);

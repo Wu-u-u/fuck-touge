@@ -11,7 +11,34 @@ export const visible = (el: Element | null): el is HTMLElement => {
 export const textOf = (el: Element | null): string => (el?.textContent || "").replace(/\s+/g, " ").trim();
 
 const containsOptions = (el: HTMLElement): boolean =>
-  !!el.querySelector("input[type='radio'], input[type='checkbox'], .topic-item, .option-item, .choice-item, .answer-option");
+  !!el.querySelector("input[type='radio'], input[type='checkbox'], .topic-item, .option-item, .choice-item, .answer-option, .option, .answer, [role='radio'], [role='option']");
+
+const OPTION_TEXT = /^[A-H](?![A-Za-z])/;
+const OPTION_SELECTOR = [
+  "[role='radio']", "[role='option']", ".option-item", ".answer-option", ".choice-item",
+  ".option", ".answer", ".choice", "[class*='option']", "[class*='answer']", "li", "label",
+].join(",");
+
+/** 新版「AI随堂练习」没有 input，只能按 A/B 文本和行高找选项。 */
+export const textOptionsOf = (dialog: HTMLElement): HTMLElement[] => {
+  const found = [...dialog.querySelectorAll<HTMLElement>(OPTION_SELECTOR)]
+    .filter((el) => visible(el) && OPTION_TEXT.test(textOf(el)));
+  const rect = (el: HTMLElement): DOMRect => el.getBoundingClientRect();
+  const sized = found.filter((el) => {
+    const r = rect(el);
+    return r.width >= 40 && r.width <= 900 && r.height >= 18 && r.height <= 120;
+  });
+  const leaves = sized.filter((el) => !sized.some((other) => other !== el && el.contains(other)));
+  const seen = new Set<string>();
+  const out: HTMLElement[] = [];
+  for (const el of leaves) {
+    const text = textOf(el);
+    if (seen.has(text)) continue;
+    seen.add(text);
+    out.push(el);
+  }
+  return out;
+};
 
 /** 去掉平台回显的答案和尾部空白，避免同一个弹题每秒被当成新题。 */
 export const normalizeQuizTitle = (text: string): string =>
@@ -24,17 +51,19 @@ export const findQuiz = (doc: Document = document): HTMLElement | null => {
   for (const el of candidates) {
     if (!visible(el)) continue;
     const body = textOf(el);
-    if (body.length > 2 && /题|正确答案|选择|判断/.test(body) && containsOptions(el)) return el;
+    if (body.length > 2 && /题|正确答案|选择|判断/.test(body)
+      && (containsOptions(el) || textOptionsOf(el).length >= 2)) return el;
   }
   // AI 助教小智弹题经常没有 .el-dialog，只靠标题和单选/多选控件。
   const title = [...doc.querySelectorAll<HTMLElement>("div,span,h1,h2,h3")]
-    .find((el) => visible(el) && /AI助教小智给你出题|AI助教.*出题/.test(textOf(el)));
+    .find((el) => visible(el) && /AI助教小智给你出题|AI助教.*出题|AI随堂练习|AI随堂/.test(textOf(el)));
   if (!title) return null;
   let root: HTMLElement | null = title;
-  for (let depth = 0; depth < 7 && root && root !== doc.body; depth++) {
+  for (let depth = 0; depth < 9 && root && root !== doc.body; depth++) {
     const rect = root.getBoundingClientRect();
     if (visible(root) && rect.width < 1600 && rect.height < 1200
-      && containsOptions(root) && /题|选择|判断|正确答案/.test(textOf(root))) {
+      && /题|选择|判断|正确答案|提交作答/.test(textOf(root))
+      && (containsOptions(root) || textOptionsOf(root).length >= 2)) {
       return root;
     }
     root = root.parentElement;
@@ -54,14 +83,23 @@ export const optionsOf = (dialog: HTMLElement): HTMLElement[] => {
     .filter((input) => visible(input) || visible((input as Element).closest("label")))
     .map((input) => ((input as Element).closest("label") || input.parentElement || input) as HTMLElement);
   if (inputs.length) return inputs;
+  const textOptions = textOptionsOf(dialog);
+  if (textOptions.length) return textOptions;
   const fallback = [...dialog.querySelectorAll<HTMLElement>("ul > li")]
     .filter((el) => visible(el) && textOf(el) && !/^\d+$/.test(textOf(el)));
   return fallback;
 };
 
+/** 新版 AI 随堂练习提交后，正确选项的 .prefix 会带 is-right。 */
+export const correctOptionIndexes = (dialog: HTMLElement): number[] =>
+  optionsOf(dialog)
+    .map((option, index) => option.querySelector(".prefix.is-right, .is-right") ? index : -1)
+    .filter((index) => index >= 0);
+
 export const findSubmit = (dialog: HTMLElement): HTMLElement | null => {
-  const buttons = [...dialog.querySelectorAll<HTMLElement>("button, .btn, .topic-btn, .confirm, [role='button']")]
-    .filter(visible);
+  const buttons = [...dialog.querySelectorAll<HTMLElement>(
+    "button, .btn, .topic-btn, .submit-btn, .confirm, [role='button'], [class*='submit']",
+  )].filter(visible);
   return buttons.find((button) => /提交|确定|确认|回答|知道了/.test(textOf(button))) || null;
 };
 

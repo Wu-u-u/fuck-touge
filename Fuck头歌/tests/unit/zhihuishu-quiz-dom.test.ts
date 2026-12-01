@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { findClose, findQuiz, normalizeQuizTitle } from "../../src/sites/zhihuishu/quiz-dom";
+import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf } from "../../src/sites/zhihuishu/quiz-dom";
 
 const layout = (el: Element): void => {
   el.getBoundingClientRect = () => ({
@@ -39,6 +39,27 @@ describe("zhihuishu quiz DOM", () => {
     const after = normalizeQuizTitle("AI助教小智 单选题 A. 一 B. 二 C. 三 正确答案：B");
     expect(after).toBe(before);
     expect(normalizeQuizTitle("  题目  正确答案：A  ")).toBe("题目");
+  });
+
+  it("finds the new AI随堂练习 dialog without radio inputs", () => {
+    document.body.innerHTML = `
+      <div class="ai-practice">
+        <div class="ai-title">AI随堂练习</div>
+        <div class="ai-sub">以下所有内容均由AI生成请注意甄别</div>
+        <div class="question"><div class="question-title">克隆具有从父母双方获得的遗传性状。</div>
+          <div class="options">
+            <div class="option"><div class="prefix">A</div><div class="text">是</div></div>
+            <div class="option"><div class="prefix is-right">B</div><div class="text">否</div></div>
+          </div>
+        </div>
+        <div class="submit-btn">提交作答</div>
+      </div>`;
+    document.querySelectorAll("*").forEach(layout);
+    const dialog = findQuiz();
+    expect(dialog).not.toBeNull();
+    expect(optionsOf(dialog!).map((el) => el.textContent?.trim())).toEqual(["A是", "B否"]);
+    expect(findSubmit(dialog!)?.textContent?.trim()).toBe("提交作答");
+    expect(correctOptionIndexes(dialog!)).toEqual([1]);
   });
 
   it("finds a text-only close button and ignores the whole dialog wrapper", () => {
