@@ -19,7 +19,8 @@ export const findVideo = (doc: Document = document, depth = 2): HTMLVideoElement
 /** 只处理课程学习页；首页/学堂页不启动计时和播放监控。 */
 export const isStudyPage = (href: string): boolean => {
   try {
-    return new URL(href).pathname.replace(/\/+$/, "") === "/stuStudy";
+    const path = new URL(href).pathname.replace(/\/+$/, "");
+    return path === "/stuStudy" || path === "/study/index";
   } catch (e) {
     return false;
   }

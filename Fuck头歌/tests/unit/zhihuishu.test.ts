@@ -121,6 +121,8 @@ describe("zhihuishu page/watch helpers", () => {
   it("only starts monitoring on the course study path", () => {
     expect(isStudyPage("https://studyvideoh5.zhihuishu.com/stuStudy?x=1")).toBe(true);
     expect(isStudyPage("https://studyvideoh5.zhihuishu.com/stuStudy/")).toBe(true);
+    expect(isStudyPage("https://wisdom-mooc.zhihuishu.com/study/index?recruitAndCourseld=x")).toBe(true);
+    expect(isStudyPage("https://wisdom-mooc.zhihuishu.com/study/index/")).toBe(true);
     expect(isStudyPage("https://onlineweb.zhihuishu.com/onlinestuh5")).toBe(false);
     expect(isStudyPage("https://studyvideoh5.zhihuishu.com/")).toBe(false);
     expect(isStudyPage("not a url")).toBe(false);
