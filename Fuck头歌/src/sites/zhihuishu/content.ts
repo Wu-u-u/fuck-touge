@@ -71,6 +71,7 @@ const isBlockedPage = (): boolean =>
 let config: ZhsConfig = { ...DEFAULT_ZHS_CONFIG };
 let timer = 0;
 let busy = false;
+let busyAt = 0;
 let started = false;
 let statusKey = "";
 let logs: ZhsLog[] = [];
@@ -83,6 +84,8 @@ let reviewLessonKey = "";
 let lastNextAt = 0;
 let lastNextLabel = "";
 let lastChapter = "";
+let lastLesson = "";
+let quizDiagAt = 0;
 let qualityApplied = false;
 let speedUiApplied = false;
 let lastSpeedAttempt = 0;
@@ -98,10 +101,20 @@ let lastWatchAt = 0;
 let lastVideoTime = 0;
 let lastWatchSave = 0;
 
-const chapterText = (): string => {
-  const current = document.querySelector(".current_play, [class*='current_play']");
-  return textOf(current).slice(0, 120);
-};
+// 新版课程页用 .chapter-item.current，旧版 /stuStudy 用 .current_play。
+const currentItem = (): Element | null =>
+  document.querySelector(".chapter-item.current")
+  || document.querySelector(".chapter-content-second.current")
+  || document.querySelector(".current_play, [class*='current_play']");
+
+const chapterText = (): string => textOf(currentItem()).slice(0, 120);
+
+// 新版播放器是 video.js；旧版播放器控件直接在页面上。控件查询必须限定在各自的根内。
+const playerRoot = (): HTMLElement | null => document.querySelector<HTMLElement>(".video-js");
+const playerQuery = <T extends HTMLElement>(selector: string): T | null =>
+  (playerRoot() || document).querySelector<T>(selector);
+const playerQueryAll = (selector: string): HTMLElement[] =>
+  [...(playerRoot() || document).querySelectorAll<HTMLElement>(selector)];
 
 const lessonKey = (video: HTMLVideoElement): string => {
   const chapter = chapterText()
@@ -270,6 +283,7 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
     return;
   }
   busy = true;
+  busyAt = Date.now();
   quizAttempts++;
   try {
     writeStatus("quiz", config.mode === "correct" ? "处理弹题（正确作答）" : "处理弹题（快速作答）");
@@ -342,6 +356,7 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
     }
   } finally {
     busy = false;
+    busyAt = 0;
   }
 };
 
@@ -369,8 +384,9 @@ const completed = (video: HTMLVideoElement): boolean => {
 type NextChoice = { el: HTMLElement; completed: boolean };
 
 const findNext = (allowCompleted: boolean): NextChoice | null => {
-  const modernRoots = [...document.querySelectorAll<HTMLElement>("[class*='chapter-content-sec']")]
-    .filter((el) => visible(el) && /^\d+(?:[.．]\d+){2,}\s/.test(textOf(el)));
+  // 新版目录有两种行：展开章节里的 .chapter-content-second，和扁平章节（如 8.1-8.4）的 .chapter-item。
+  const modernRoots = [...document.querySelectorAll<HTMLElement>("[class*='chapter-content-sec'], .chapter-item")]
+    .filter((el) => visible(el) && /^\d+(?:[.．]\d+){1,}/.test(textOf(el)));
   const modern = modernRoots
     .filter((el) => !modernRoots.some((other) => other !== el && el.contains(other)))
     .filter((el, index, all) => all.findIndex((other) => textOf(other) === textOf(el)) === index);
@@ -379,6 +395,10 @@ const findNext = (allowCompleted: boolean): NextChoice | null => {
   const items = modern.length ? modern : legacy;
   if (items.length) {
     let current = items.findIndex((item) => /(^|\s)(active|current|selected|is-active|is-current|playing)(\s|$)/.test(item.className));
+    if (current < 0) {
+      const active = currentItem();
+      if (active) current = items.findIndex((item) => active.contains(item) || item.contains(active));
+    }
     if (current < 0) {
       const chapter = chapterText().replace(/已完成|未完成|已学完|学习中|播放中/g, "").trim();
       if (chapter) current = items.findIndex((item) => textOf(item).includes(chapter.slice(0, 12)));
@@ -408,9 +428,9 @@ const rateOf = (el: HTMLElement): number => {
 };
 
 const speedMenuItem = (target: number): HTMLElement | null => {
-  const items = [...document.querySelectorAll<HTMLElement>(
+  const items = playerQueryAll(
     ".speedList [rate], .speedList li, .speedTab15, .speedTab125, [class*='speedTab']",
-  )].filter(visible);
+  ).filter(visible);
   return items.find((item) => {
     const rate = rateOf(item);
     return Number.isFinite(rate) && Math.abs(rate - target) < 0.001;
@@ -426,7 +446,27 @@ const ensureSpeed = async (video: HTMLVideoElement): Promise<void> => {
   if (speedUiApplied) return;
   if (Date.now() - lastSpeedAttempt < 5000) return;
   lastSpeedAttempt = Date.now();
-  let box = document.querySelector<HTMLElement>(".speedBox");
+  const root = playerRoot();
+  if (root) {
+    // 新版 video.js：走播放器自己的 playbackRate API，不碰旧版 .speedBox 菜单。
+    const player = (window as any).videojs?.getPlayers?.()[root.id];
+    try {
+      if (typeof player?.playbackRate === "function") player.playbackRate(config.speed);
+      else video.playbackRate = config.speed;
+    } catch (e) {
+      try { video.playbackRate = config.speed; } catch (err) {}
+    }
+    await sleep(150);
+    if (Math.abs(video.playbackRate - config.speed) < 0.05) {
+      speedUiApplied = true;
+      pushLog("info", `新版播放器已设置 ${config.speed}x`);
+    } else if (!speedWarned) {
+      speedWarned = true;
+      pushLog("warn", `新版播放器设置 ${config.speed}x 未生效`);
+    }
+    return;
+  }
+  let box = playerQuery<HTMLElement>(".speedBox");
   if (!box) {
     if (!speedWarned) {
       speedWarned = true;
@@ -435,7 +475,7 @@ const ensureSpeed = async (video: HTMLVideoElement): Promise<void> => {
     return;
   }
   if (!visible(box)) await move(video);
-  box = document.querySelector<HTMLElement>(".speedBox");
+  box = playerQuery<HTMLElement>(".speedBox");
   if (!visible(box)) {
     if (!speedWarned) {
       speedWarned = true;
@@ -443,17 +483,17 @@ const ensureSpeed = async (video: HTMLVideoElement): Promise<void> => {
     }
     return;
   }
-  let list = document.querySelector<HTMLElement>(".speedList");
+  let list = playerQuery<HTMLElement>(".speedList");
   if (!visible(list)) {
     // 有些播放器是 hover 展开，不是 click 展开；先移动真实鼠标，再必要时点击。
     await move(box);
     await sleep(250);
-    list = document.querySelector<HTMLElement>(".speedList");
+    list = playerQuery<HTMLElement>(".speedList");
   }
   if (!visible(list)) {
     await click(box, "倍速菜单");
     await sleep(350);
-    list = document.querySelector<HTMLElement>(".speedList");
+    list = playerQuery<HTMLElement>(".speedList");
   }
   const item = speedMenuItem(config.speed);
   if (!item) {
@@ -481,11 +521,11 @@ const applyQuality = async (): Promise<void> => {
   if (qualityApplied || config.quality !== "smooth") return;
   if (Date.now() - lastQualityAttempt < 5000) return;
   lastQualityAttempt = Date.now();
-  let box = document.querySelector<HTMLElement>(".definiBox");
+  let box = playerQuery<HTMLElement>(".definiBox");
   if (!visible(box)) {
     const video = findVideo();
     if (video) await move(video);
-    box = document.querySelector<HTMLElement>(".definiBox");
+    box = playerQuery<HTMLElement>(".definiBox");
   }
   if (!visible(box)) {
     if (!qualityWarned) {
@@ -496,7 +536,7 @@ const applyQuality = async (): Promise<void> => {
   }
   await move(box);
   await sleep(250);
-  if (!visible(document.querySelector<HTMLElement>(".line1bq"))) {
+  if (!visible(playerQuery<HTMLElement>(".line1bq"))) {
     await click(box, "清晰度菜单");
     await sleep(350);
   }
@@ -537,10 +577,39 @@ const nudgeMouse = (video: HTMLVideoElement): void => {
 
 const humanPauseDelay = (): number => 42_000 + Math.round(Math.random() * 78_000);
 
+// 当前小节所在章的下一个折叠章节。7.4 这种章末课要先把第八章展开，才能看到 8.1。
+const nextChapterHeader = (): HTMLElement | null => {
+  const chapters = [...document.querySelectorAll<HTMLElement>(".el-collapse-item")];
+  const root = currentItem()?.closest<HTMLElement>(".el-collapse-item") || null;
+  const start = root ? chapters.indexOf(root) + 1 : 0;
+  for (const chapter of chapters.slice(start)) {
+    const header = chapter.querySelector<HTMLElement>(".el-collapse-item__header");
+    if (header && visible(header) && header.getAttribute("aria-expanded") !== "true") return header;
+  }
+  return null;
+};
+
 const goNext = async (): Promise<void> => {
   if (busy) return;
   const next = findNext(config.reviewCompleted);
   if (!next) {
+    const header = nextChapterHeader();
+    if (header) {
+      busy = true;
+      busyAt = Date.now();
+      try {
+        writeStatus("next", "展开下一章");
+        if (await click(header, "展开下一章")) {
+          pushLog("info", `展开下一章：${textOf(header).slice(0, 60)}`);
+          lastNextAt = 0;
+        }
+        await sleep(900);
+      } finally {
+        busy = false;
+        busyAt = 0;
+      }
+      return;
+    }
     writeStatus("done", config.reviewCompleted ? "没有可复习的已完成课程" : "没有下一节");
     return;
   }
@@ -551,6 +620,7 @@ const goNext = async (): Promise<void> => {
   }
   if (Date.now() - lastNextAt < 8000) return;
   busy = true;
+  busyAt = Date.now();
   lastWatchAt = 0;
   lastNextAt = Date.now();
   lastNextLabel = label;
@@ -578,6 +648,7 @@ const goNext = async (): Promise<void> => {
     }
   } finally {
     busy = false;
+    busyAt = 0;
   }
 };
 
@@ -613,6 +684,12 @@ const accumulateWatch = (video: HTMLVideoElement | null): void => {
 };
 
 const tick = async (): Promise<void> => {
+  // 真实点击依赖后台消息；扩展重载/页面冻结时可能永远不返回，busy 卡死会停掉全部处理。
+  if (busy && busyAt && Date.now() - busyAt > 20_000) {
+    busy = false;
+    busyAt = 0;
+    pushLog("warn", "上一轮操作超过 20 秒未结束，已强制恢复");
+  }
   if (!config.enabled || busy) return;
   const chapter = chapterText();
   if (chapter !== lastChapter) {
@@ -630,7 +707,19 @@ const tick = async (): Promise<void> => {
     return;
   }
   const quiz = findQuiz();
+  if (!quiz) {
+    const dialogs = document.querySelectorAll(".ai-class-exercise-dialog").length;
+    const options = document.querySelectorAll(".option").length;
+    if ((dialogs || options >= 2) && Date.now() - quizDiagAt > 5000) {
+      quizDiagAt = Date.now();
+      pushLog("warn", `findQuiz 未命中：dialog=${dialogs} option=${options}`);
+    }
+  }
   if (quiz) {
+    if (busy && Date.now() - quizDiagAt > 5000) {
+      quizDiagAt = Date.now();
+      pushLog("warn", "弹题已出现，但上一轮处理还没结束（busy）");
+    }
     lastWatchAt = 0;
     await handleQuiz(quiz);
     return;
@@ -645,6 +734,20 @@ const tick = async (): Promise<void> => {
     lastWatchAt = 0;
     writeStatus("waiting", "等待视频加载");
     return;
+  }
+  const currentLesson = lessonKey(video);
+  if (currentLesson && currentLesson !== lastLesson) {
+    lastLesson = currentLesson;
+    speedUiApplied = false;
+    qualityApplied = false;
+    speedWarned = false;
+    qualityWarned = false;
+    lastSpeedAttempt = 0;
+    lastQualityAttempt = 0;
+    lastWatchAt = 0;
+    lastVideoTime = 0;
+    lastNextLabel = "";
+    pushLog("info", `检测到课程切换：${currentLesson.slice(0, 50)}`);
   }
   if (!videoSeen) {
     videoSeen = true;

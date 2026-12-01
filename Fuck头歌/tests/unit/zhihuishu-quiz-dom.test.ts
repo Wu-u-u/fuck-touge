@@ -48,6 +48,98 @@ describe("zhihuishu quiz DOM", () => {
     expect(normalizeQuizTitle("  题目  正确答案：A  ")).toBe("题目");
   });
 
+  it("accepts full-width AI practice options (972px), not just compact ones", () => {
+    document.body.innerHTML = `
+      <div class="el-overlay-dialog" role="dialog">
+        <div class="el-dialog ai-class-exercise-dialog">
+          <div class="ques-list"><div class="item">
+            <span class="type">1. [判断题] </span>认识论和美学追求的都是客观普遍性
+            <div class="option"><span class="class-question-select">A</span><span class="answer">对</span></div>
+            <div class="option"><span class="class-question-select">B</span><span class="answer">错</span></div>
+          </div></div>
+        </div>
+      </div>`;
+    const modal = document.querySelector<HTMLElement>(".el-dialog")!;
+    rectAt(modal, 300, 250, 1042, 400);
+    document.querySelectorAll(".ques-list,.item,.option,.type,.answer,.class-question-select")
+      .forEach((el) => rectAt(el, 347, 430, 972, 28));
+    const found = findQuiz()!;
+    expect(found).toBeTruthy();
+    expect(optionsOf(found).length).toBe(2);
+  });
+
+  it("finds the new AI class exercise dialog by its stable class", () => {
+    document.body.innerHTML = `
+      <div class="el-dialog ai-class-exercise-dialog">
+        <div class="type">判断题</div>
+        <div class="option"><div class="prefix">A</div><div class="text">对</div></div>
+        <div class="option"><div class="prefix">B</div><div class="text">错</div></div>
+      </div>`;
+    const modal = document.querySelector<HTMLElement>(".ai-class-exercise-dialog")!;
+    rectAt(modal, 100, 100, 900, 500);
+    document.querySelectorAll(".type,.option,.prefix,.text")
+      .forEach((el) => rectAt(el, 120, 140, 800, 40));
+    expect(findQuiz()?.className).toContain("ai-class-exercise-dialog");
+  });
+
+  it("finds the AI practice modal from the visible A/B options alone", () => {
+    document.body.innerHTML = `
+      <div class="page-layout">
+        <div class="modal">
+          <div class="type">单选题</div>
+          <div class="question-title">生殖性克隆属于无性生殖，不发生基因交换。</div>
+          <div class="option"><div class="prefix">A</div><div class="text">是</div></div>
+          <div class="option"><div class="prefix">B</div><div class="text">否</div></div>
+        </div>
+      </div>`;
+    const page = document.querySelector<HTMLElement>(".page-layout")!;
+    const modal = document.querySelector<HTMLElement>(".modal")!;
+    rectAt(page, 0, 0, 1700, 1200);
+    rectAt(modal, 100, 100, 900, 500);
+    document.querySelectorAll(".type,.question-title,.option,.prefix,.text")
+      .forEach((el) => rectAt(el, 120, 140, 800, 40));
+    expect(findQuiz()?.className).toBe("modal");
+  });
+
+  it("finds the AI practice modal by its submit button when the title is not in DOM", () => {
+    document.body.innerHTML = `
+      <div class="page-layout">
+        <div class="modal">
+          <div class="type">单选题</div>
+          <div class="question-title">生殖性克隆属于无性生殖，不发生基因交换。</div>
+          <div class="option"><div class="prefix">A</div><div class="text">是</div></div>
+          <div class="option"><div class="prefix">B</div><div class="text">否</div></div>
+          <div class="operate-btn">提交作答</div>
+        </div>
+      </div>`;
+    const page = document.querySelector<HTMLElement>(".page-layout")!;
+    const modal = document.querySelector<HTMLElement>(".modal")!;
+    rectAt(page, 0, 0, 1700, 1200);
+    rectAt(modal, 100, 100, 900, 500);
+    document.querySelectorAll(".type,.question-title,.option,.prefix,.text")
+      .forEach((el) => rectAt(el, 120, 140, 800, 40));
+    rectAt(document.querySelector(".operate-btn")!, 120, 500, 200, 40);
+    expect(findQuiz()?.className).toBe("modal");
+  });
+
+  it("does not climb from the page layout that contains the AI title", () => {
+    document.body.innerHTML = `
+      <div class="page-layout">
+        <div class="modal">
+          <h2>AI随堂练习</h2>
+          <div class="type">单选题</div>
+          <div class="option"><div class="prefix">A</div><div class="text">是</div></div>
+          <div class="option"><div class="prefix">B</div><div class="text">否</div></div>
+        </div>
+      </div>`;
+    const page = document.querySelector<HTMLElement>(".page-layout")!;
+    const modal = document.querySelector<HTMLElement>(".modal")!;
+    rectAt(page, 0, 0, 1700, 1200);
+    rectAt(modal, 100, 100, 900, 500);
+    document.querySelectorAll("h2,.type,.option,.prefix,.text").forEach((el) => rectAt(el, 120, 140, 800, 40));
+    expect(findQuiz()?.className).toBe("modal");
+  });
+
   it("finds the new AI随堂练习 dialog without radio inputs", () => {
     document.body.innerHTML = `
       <div class="ai-practice">

@@ -26,7 +26,7 @@ export const textOptionsOf = (dialog: HTMLElement): HTMLElement[] => {
   const rect = (el: HTMLElement): DOMRect => el.getBoundingClientRect();
   const sized = found.filter((el) => {
     const r = rect(el);
-    return r.width >= 40 && r.width <= 900 && r.height >= 18 && r.height <= 120;
+    return r.width >= 40 && r.width <= 1400 && r.height >= 18 && r.height <= 120;
   });
   const leaves = sized.filter((el) => !sized.some((other) => other !== el && el.contains(other)));
   const seen = new Set<string>();
@@ -46,7 +46,7 @@ export const normalizeQuizTitle = (text: string): string =>
 
 export const findQuiz = (doc: Document = document): HTMLElement | null => {
   const candidates = doc.querySelectorAll<HTMLElement>(
-    "#playTopic-dialog, [class*='topic-dialog'], .el-dialog__wrapper .el-dialog, [role='dialog']",
+    ".ai-class-exercise-dialog, #playTopic-dialog, [class*='topic-dialog'], .el-dialog__wrapper .el-dialog, [role='dialog']",
   );
   for (const el of candidates) {
     if (!visible(el)) continue;
@@ -54,9 +54,49 @@ export const findQuiz = (doc: Document = document): HTMLElement | null => {
     if (body.length > 2 && /题|正确答案|选择|判断/.test(body)
       && (containsOptions(el) || textOptionsOf(el).length >= 2)) return el;
   }
+  // 新版 AI 随堂练习的标题是样式/伪元素，DOM 里没有「AI随堂练习」文字；
+  // 先用可见的 A/B 选项反推弹题容器，避免按钮/标题不在同一棵子树里。
+  const optionEls = [...doc.querySelectorAll<HTMLElement>(".option")].filter(visible);
+  if (optionEls.length >= 2) {
+    let root: HTMLElement | null = optionEls[0].parentElement;
+    for (let depth = 0; depth < 8 && root && root !== doc.body; depth++) {
+      if (visible(root) && root.querySelectorAll(".option").length >= 2
+        && /单选题|多选题|判断题|题/.test(textOf(root))) return root;
+      root = root.parentElement;
+    }
+  }
+  // 再用「提交作答」按钮反推，兼容选项和按钮不在同一层的弹窗。
+  const submits = [...doc.querySelectorAll<HTMLElement>(
+    "button, [role='button'], .btn, .operate-btn, [class*='btn'], [class*='submit'], div, span",
+  )]
+    .filter((el) => {
+      if (!visible(el) || textOf(el) !== "提交作答") return false;
+      const r = el.getBoundingClientRect();
+      return r.width >= 24 && r.width <= 420 && r.height >= 16 && r.height <= 100;
+    })
+    .sort((a, b) => {
+      const ar = a.getBoundingClientRect();
+      const br = b.getBoundingClientRect();
+      return ar.width * ar.height - br.width * br.height;
+    });
+  const submit = submits[0];
+  if (submit) {
+    let root: HTMLElement | null = submit.parentElement;
+    for (let depth = 0; depth < 9 && root && root !== doc.body; depth++) {
+      if (visible(root) && root.querySelectorAll(".option").length >= 2
+        && /单选题|多选题|判断题|题/.test(textOf(root))) return root;
+      root = root.parentElement;
+    }
+  }
   // AI 助教小智弹题经常没有 .el-dialog，只靠标题和单选/多选控件。
-  const title = [...doc.querySelectorAll<HTMLElement>("div,span,h1,h2,h3")]
-    .find((el) => visible(el) && /AI助教小智给你出题|AI助教.*出题|AI随堂练习|AI随堂/.test(textOf(el)));
+  // 不能选第一个匹配的祖先容器：整页 layout 的 textContent 也包含标题，会从 body 上找不到根。
+  const titles = [...doc.querySelectorAll<HTMLElement>("div,span,h1,h2,h3")]
+    .filter((el) => visible(el) && /AI助教小智给你出题|AI助教.*出题|AI随堂练习|AI随堂/.test(textOf(el)))
+    .sort((a, b) => textOf(a).length - textOf(b).length);
+  const direct = titles.find((el) => [...el.childNodes].some(
+    (node) => node.nodeType === Node.TEXT_NODE && /AI随堂|AI助教/.test(node.textContent || ""),
+  ));
+  const title = direct || titles[0];
   if (!title) return null;
   let root: HTMLElement | null = title;
   for (let depth = 0; depth < 9 && root && root !== doc.body; depth++) {
@@ -98,7 +138,7 @@ export const correctOptionIndexes = (dialog: HTMLElement): number[] =>
 
 export const findSubmit = (dialog: HTMLElement): HTMLElement | null => {
   const buttons = [...dialog.querySelectorAll<HTMLElement>(
-    "button, .btn, .topic-btn, .submit-btn, .confirm, [role='button'], [class*='submit']",
+    "button, .btn, .topic-btn, .submit-btn, .operate-btn, .confirm, [role='button'], [class*='submit']",
   )].filter(visible);
   return buttons.find((button) => /提交|确定|确认|回答|知道了/.test(textOf(button))) || null;
 };
