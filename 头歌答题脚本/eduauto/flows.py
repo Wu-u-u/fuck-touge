@@ -718,6 +718,49 @@ def _ai_fill_answer(page: Page, st: dict, lv, ch: Chapter, idx: int, cfg: dict) 
     return False
 
 
+def _ai_retry_after_failure(page: Page, st: dict, lv, ch: Chapter, idx: int,
+                            cfg: dict, previous: str, error: str) -> bool:
+    """把评测错误反馈给 AI 再试一次；只支持单文件代码/选择题。"""
+    if lv is None or lv.files or lv.multi is True:
+        return False
+    kind = "choice" if st.get("choiceCount", 0) > 0 else "code"
+    try:
+        body = str(page.ws.eval("(document.body&&document.body.innerText)||''") or "")
+    except cdp.CDPError:
+        body = ""
+    editor = ""
+    if kind == "code":
+        try:
+            editor = str(read_editor_code(page, timeout=5) or "")
+        except (RuntimeError, cdp.CDPError):
+            editor = ""
+    prompt = body[:10000]
+    if editor.strip():
+        prompt += ("\n\n当前编辑器模板（保留 include/using/函数签名；"
+                   "平台已有 main 时不要再定义 main）：\n" + editor)
+    if previous.strip():
+        prompt += "\n\n上一次 AI 提交的答案：\n" + previous[:8000]
+    if error.strip():
+        prompt += "\n\n上一次评测失败信息（请修正）：\n" + error[-4000:]
+    try:
+        answer = draft_answer(
+            prompt, cfg, kind=kind,
+            context=f"{ch.name} 第{idx}关 {st.get('name','')} AI 二次修正",
+            choice_count=int(st.get("choiceCount", 0) or 0) if kind == "choice" else 0,
+        )
+        lv.answer = answer
+        changed = write_back_answers(
+            Path(str(cfg["run"]["answers"])), {ch.name: {idx: answer_to_toml(kind, answer)}},
+            force=True,
+        )
+        record_operation("retry", f"{ch.name} 第{idx}关 {kind}", "ok" if changed else "warn")
+        return bool(changed)
+    except (AIError, RuntimeError, OSError) as e:
+        record_operation("retry", f"{ch.name} 第{idx}关：{e}", "error")
+        log(f"  ! AI 二次修正失败：{e}")
+        return False
+
+
 def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     ch: Chapter, status: list[dict],
                     stats: "dict | None" = None,
@@ -773,6 +816,7 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
             die(f"章节「{ch.name}」预加载页未能读到关卡信息。")
         log(f"  从第{st.get('index')}关开始：{st.get('name')}")
         guard = 0
+        ai_retries: set[int] = set()
         while guard < 50:
             guard += 1
             t_level = time.time()
@@ -886,6 +930,18 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                 die(f"第{idx}关「{lname}」点评测后未检测到响应（可能仍在冷却或被遮挡），已暂停。")
             outcome = wait_outcome(page, ctx, float(cfg["run"]["eval_timeout"]))
             log(f"    结果：{outcome['kind']}（{outcome['detail']}）")
+            if outcome["kind"] in ("fail", "timeout") and cfg.get("run", {}).get("ai") \
+                    and idx not in ai_retries:
+                ai_retries.add(idx)
+                try:
+                    err = str(page.ws.eval("(document.body&&document.body.innerText)||''") or "")[-5000:]
+                except cdp.CDPError:
+                    err = str(outcome.get("detail") or "")
+                log(f"  · AI 首次答案失败，带着错误信息重试第{idx}关…")
+                if _ai_retry_after_failure(page, st, lv, ch, idx, cfg,
+                                           str(lv.answer or ""), err):
+                    log("  · AI 已写入二次答案，重新评测")
+                    continue
             if outcome["kind"] == "fail":
                 stats["failed"] += 1
                 die(f"第{idx}关「{lname}」评测未通过，已暂停。\n"

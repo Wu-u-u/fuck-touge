@@ -489,6 +489,30 @@ check("AI 代码题提示包含编辑器模板并禁止重复 main",
       and "不要再定义 main" in _ai_code_prompt.get("text", ""),
       f"ok={_code_ok} prompt={_ai_code_prompt.get('text','')[:200]}")
 
+# AI 失败后二次修正：错误和上次答案必须进入提示，并写回档案
+_ai_retry_arch = _ai_tmp / "ai-retry.toml"
+_ai_retry_arch.write_text(
+    "[[chapters]]\nname = \"Retry章\"\nhomework_id = \"4\"\n\n"
+    "[[chapters.levels]]\nname = \"L1\"\nanswer = \"int old() {}\"\n",
+    encoding="utf-8")
+_ai_retry_ch = Chapter({"name": "Retry章", "homework_id": "4",
+                        "levels": [{"name": "L1", "answer": "int old() {}"}]})
+_ai_retry_prompt = {}
+def _capture_retry(prompt, cfg, **kwargs):
+    _ai_retry_prompt["text"] = prompt
+    return "#include <iostream>\nint fixed() { return 1; }"
+with _patch.object(flows, "read_editor_code", lambda page, timeout=5: "int old() {}"), \
+     _patch.object(flows, "draft_answer", _capture_retry):
+    _retry_ok = flows._ai_retry_after_failure(
+        _AIPage(), {"hasEditor": True}, _ai_retry_ch.levels[0], _ai_retry_ch, 1,
+        {"run": {"answers": str(_ai_retry_arch), "ai": True}},
+        "int old() {}", "compile error: missing include")
+check("AI 失败二次修正携带错误并写回",
+      _retry_ok and "compile error" in _ai_retry_prompt.get("text", "")
+      and "int old" in _ai_retry_prompt.get("text", "")
+      and "int fixed" in _ai_retry_ch.levels[0].answer,
+      f"ok={_retry_ok} prompt={_ai_retry_prompt.get('text','')[:200]}")
+
 _ai_mf_arch = _ai_tmp / "ai-mf.toml"
 _ai_mf_arch.write_text(
     "[[chapters]]\nname = \"MF章\"\nhomework_id = \"2\"\n\n"
