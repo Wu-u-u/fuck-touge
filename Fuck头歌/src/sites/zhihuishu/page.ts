@@ -1,5 +1,6 @@
 /** 智慧树页面定位：顶层文档 + 同源 iframe，深度有限，避免跨域异常无限递归。 */
-import { visible } from "./quiz-dom";
+import { textOf, visible } from "./quiz-dom";
+import { textIndicatesCompleted } from "./types";
 
 export const findVideo = (doc: Document = document, depth = 2): HTMLVideoElement | null => {
   // 新版 video.js 页面可能先渲染一个隐藏的占位 video，不能只看第一个。
@@ -26,4 +27,13 @@ export const isStudyPage = (href: string): boolean => {
   } catch (e) {
     return false;
   }
+};
+
+/** 目录行是否已完成：新版用 finish-icon / 进度 100，旧版可能直接写文字。 */
+export const itemCompleted = (item: HTMLElement): boolean => {
+  if (textIndicatesCompleted(textOf(item))) return true;
+  if (item.querySelector(".finish-icon")) return true;
+  const bar = item.querySelector<HTMLElement>("[role='progressbar']");
+  const now = Number(bar?.getAttribute("aria-valuenow") || "0");
+  return Number.isFinite(now) && now >= 100;
 };

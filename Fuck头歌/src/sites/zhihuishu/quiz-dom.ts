@@ -4,6 +4,10 @@ export const visible = (el: Element | null): el is HTMLElement => {
   if (!el) return false;
   const rect = el.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return false;
+  // Element UI 关弹窗时只给外层 wrapper 写 display:none；子元素的 computed style 仍是 visible。
+  for (let node = el as HTMLElement | null; node; node = node.parentElement) {
+    if (node.style && (node.style.display === "none" || node.style.visibility === "hidden")) return false;
+  }
   const style = getComputedStyle(el);
   return style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity || "1") > 0;
 };
@@ -145,13 +149,13 @@ export const findSubmit = (dialog: HTMLElement): HTMLElement | null => {
 
 const CLOSE_TEXT = /^(关闭|关闭弹窗|知道了|继续学习|确定|完成)$/;
 const CLOSE_SELECTOR = [
-  ".close-btn", ".topic-close", ".el-dialog__close", ".el-dialog__headerbtn",
+  ".header-icon", ".close-box", ".close-btn", ".topic-close", ".el-dialog__close", ".el-dialog__headerbtn",
   "[aria-label*='关闭']", "[title*='关闭']", "[class*='close']",
 ].join(",");
 
 const closeSized = (el: HTMLElement): boolean => {
   const rect = el.getBoundingClientRect();
-  return rect.width >= 12 && rect.width <= 420 && rect.height >= 12 && rect.height <= 100
+  return rect.width >= 8 && rect.width <= 420 && rect.height >= 8 && rect.height <= 100
     && getComputedStyle(el).pointerEvents !== "none";
 };
 

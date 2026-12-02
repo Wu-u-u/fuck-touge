@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { findVideo } from "../../src/sites/zhihuishu/page";
+import { findVideo, itemCompleted } from "../../src/sites/zhihuishu/page";
 
 const layout = (el: Element): void => {
   el.getBoundingClientRect = () => ({
@@ -35,5 +35,24 @@ describe("zhihuishu video lookup", () => {
     const top = document.querySelector("video")!;
     layout(top);
     expect(findVideo()?.id).toBe("top");
+  });
+});
+
+describe("zhihuishu lesson completion", () => {
+  it("treats the new finish-icon and 100% progress as completed", () => {
+    document.body.innerHTML = `
+      <div class="chapter-item"><div class="item-box">
+        <img class="finish-icon">8.1 已完成课
+      </div></div>
+      <div class="chapter-item"><div class="item-box">
+        <div class="progress-div"><div role="progressbar" aria-valuenow="100"></div></div>8.2 进度满
+      </div></div>
+      <div class="chapter-item"><div class="item-box">
+        <div class="progress-div"><div role="progressbar" aria-valuenow="42"></div></div>8.3 进行中
+      </div></div>`;
+    const items = [...document.querySelectorAll<HTMLElement>(".chapter-item")];
+    expect(itemCompleted(items[0])).toBe(true);
+    expect(itemCompleted(items[1])).toBe(true);
+    expect(itemCompleted(items[2])).toBe(false);
   });
 });

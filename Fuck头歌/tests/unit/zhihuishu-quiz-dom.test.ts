@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf } from "../../src/sites/zhihuishu/quiz-dom";
+import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, visible } from "../../src/sites/zhihuishu/quiz-dom";
 
 const rectAt = (el: Element, left: number, top: number, width: number, height: number): void => {
   el.getBoundingClientRect = () => ({
@@ -39,6 +39,42 @@ describe("zhihuishu quiz DOM", () => {
     expect(dialog?.className).toBe("ai-content");
     const close = findClose(dialog!);
     expect(close?.textContent?.trim()).toBe("关闭");
+  });
+
+  it("closes the AI exercise dialog via .header-icon even when the overlay is full-screen", () => {
+    document.body.innerHTML = `
+      <div class="el-overlay-dialog" role="dialog">
+        <div class="el-dialog ai-class-exercise-dialog">
+          <header class="el-dialog__header"><div class="ai-class-exercise-dialog-header">
+            <div><p class="tit">AI随堂练习</p></div>
+            <img class="header-icon" src="x.png">
+          </div></header>
+          <div class="ques-list"><div class="item">1. [判断题] 题干
+            <div class="option">A对</div><div class="option">B错</div>
+          </div></div>
+          <footer class="el-dialog__footer"><button class="el-button btn">提交作答</button></footer>
+        </div>
+      </div>`;
+    const overlay = document.querySelector<HTMLElement>(".el-overlay-dialog")!;
+    rectAt(overlay, 0, 0, 1024, 768);
+    const dialog = document.querySelector<HTMLElement>(".ai-class-exercise-dialog")!;
+    rectAt(dialog, 300, 150, 420, 300);
+    document.querySelectorAll(".ques-list,.item,.option,.tit")
+      .forEach((el) => rectAt(el, 320, 200, 380, 28));
+    const icon = document.querySelector<HTMLElement>(".header-icon")!;
+    rectAt(icon, 700, 160, 13, 13);
+    expect(findClose(dialog)?.className).toBe("header-icon");
+  });
+
+  it("treats a dialog inside an inline display:none wrapper as hidden", () => {
+    document.body.innerHTML = `
+      <div style="display:none"><div class="ai-class-exercise-dialog">
+        <div class="option">A对</div><div class="option">B错</div>
+      </div></div>`;
+    const dialog = document.querySelector<HTMLElement>(".ai-class-exercise-dialog")!;
+    rectAt(dialog, 100, 100, 400, 300);
+    document.querySelectorAll(".option").forEach((el) => rectAt(el, 120, 140, 300, 30));
+    expect(visible(dialog)).toBe(false);
   });
 
   it("normalizes the quiz title when the platform appends the answer", () => {

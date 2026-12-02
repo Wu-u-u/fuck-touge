@@ -23,7 +23,7 @@ import {
   type ZhsWatch,
 } from "./types";
 import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, textOf, visible } from "./quiz-dom";
-import { findVideo, isStudyPage } from "./page";
+import { findVideo, isStudyPage, itemCompleted } from "./page";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "./review";
 import { bestQualityIndex, qualityRank } from "./quality";
 import { watchAdvanced } from "./watch";
@@ -86,6 +86,8 @@ let lastNextLabel = "";
 let lastChapter = "";
 let lastLesson = "";
 let quizDiagAt = 0;
+let quizLesson = "";
+const staleQuizzes = new WeakSet<Element>();
 let qualityApplied = false;
 let speedUiApplied = false;
 let lastSpeedAttempt = 0;
@@ -226,7 +228,8 @@ const closeQuiz = async (dialog: HTMLElement, attempts: number): Promise<boolean
 const finishQuiz = async (dialog: HTMLElement, note: string): Promise<void> => {
   const submit = findSubmit(dialog);
   if (submit && (await click(submit, "提交答案"))) {
-    await sleep(350);
+    // 平台登记作答需要时间；过早关弹窗会被当成“未作答”拒绝，然后死循环。
+    await sleep(900);
   }
   const closed = await closeQuiz(dialog, 2);
   if (closed) {
@@ -264,7 +267,16 @@ const handleQuiz = async (dialog: HTMLElement): Promise<void> => {
   }
   if (quizStage >= 3) {
     if (quizStage > 3 || Date.now() - quizAt < 900) return;
-    if (closeRetries >= 4) return;
+    if (closeRetries >= 4) {
+      pushLog("error", "弹题多次关闭失败，已忽略该弹题，避免卡住整节课");
+      staleQuizzes.add(dialog);
+      quizKey = "";
+      quizStage = 0;
+      quizAttempts = 0;
+      closeRetries = 0;
+      quizLesson = "";
+      return;
+    }
     closeRetries++;
     quizAt = Date.now();
     if (await closeQuiz(dialog, 1)) {
@@ -403,13 +415,12 @@ const findNext = (allowCompleted: boolean): NextChoice | null => {
       const chapter = chapterText().replace(/已完成|未完成|已学完|学习中|播放中/g, "").trim();
       if (chapter) current = items.findIndex((item) => textOf(item).includes(chapter.slice(0, 12)));
     }
-    const ordered = current >= 0
-      ? items.slice(current + 1).concat(items.slice(0, current))
-      : items.slice();
-    const incomplete = ordered.find((item) => !textIndicatesCompleted(textOf(item)));
+    // 不环绕：章末只往后找，避免 8.4 播完又跳回 8.1。
+    const ordered = current >= 0 ? items.slice(current + 1) : items.slice();
+    const incomplete = ordered.find((item) => !itemCompleted(item));
     if (incomplete) return { el: incomplete, completed: false };
     if (allowCompleted) {
-      const review = ordered.find((item) => textIndicatesCompleted(textOf(item)))
+      const review = ordered.find((item) => itemCompleted(item))
         || items[current >= 0 ? current : 0];
       if (review) return { el: review, completed: true };
     }
@@ -603,7 +614,8 @@ const goNext = async (): Promise<void> => {
           pushLog("info", `展开下一章：${textOf(header).slice(0, 60)}`);
           lastNextAt = 0;
         }
-        await sleep(900);
+        // 折叠展开有动画；等布局稳定后下一 tick 再找小节，避免点到旧坐标。
+        await sleep(1500);
       } finally {
         busy = false;
         busyAt = 0;
@@ -628,8 +640,27 @@ const goNext = async (): Promise<void> => {
     writeStatus("next", next.completed ? "复习已完成课程" : "准备下一节");
     // 每次切换前随机停顿 1.031–2.5s，避免机械连点。
     await sleep(1031 + Math.round(Math.random() * 1469));
+    // 平滑滚动/折叠动画会让坐标在点击前变化；先滚到中间再等一拍。
+    next.el.scrollIntoView({ block: "center" });
+    await sleep(500);
+    if (!next.el.isConnected || !visible(next.el)) {
+      lastNextAt = 0;
+      lastNextLabel = "";
+      writeStatus("next", "下一节位置变化，稍后重试");
+      return;
+    }
+    const beforeLesson = chapterText();
     const ok = await click(next.el, next.completed ? "复习已完成课程" : "下一节");
     if (ok) {
+      await sleep(2000);
+      const afterLesson = chapterText();
+      if (!afterLesson || afterLesson === beforeLesson) {
+        pushLog("warn", "点击下一节后页面未切换，稍后重试");
+        lastNextAt = 0;
+        lastNextLabel = "";
+        writeStatus("next", "点击后未切换，稍后重试");
+        return;
+      }
       pushLog("info", `${next.completed ? "复习" : "切换到"}：${label.slice(0, 80)}`);
       qualityApplied = false;
       speedUiApplied = false;
@@ -706,6 +737,19 @@ const tick = async (): Promise<void> => {
     writeStatus("idle", "等待进入课程页");
     return;
   }
+  // 平台可能已经切到下一节，但上一节的弹窗还残留在 DOM 里；先判课再判弹题。
+  const lessonVideo = findVideo();
+  const lessonNow = lessonVideo ? chapterText() : "";
+  if (lessonNow && quizLesson && lessonNow !== quizLesson) {
+    const stale = findQuiz();
+    if (stale) staleQuizzes.add(stale);
+    quizKey = "";
+    quizStage = 0;
+    quizAttempts = 0;
+    closeRetries = 0;
+    quizLesson = "";
+    pushLog("info", "课程已切换，丢弃上一节残留弹题");
+  }
   const quiz = findQuiz();
   if (!quiz) {
     const dialogs = document.querySelectorAll(".ai-class-exercise-dialog").length;
@@ -715,7 +759,8 @@ const tick = async (): Promise<void> => {
       pushLog("warn", `findQuiz 未命中：dialog=${dialogs} option=${options}`);
     }
   }
-  if (quiz) {
+  if (quiz && !staleQuizzes.has(quiz)) {
+    if (!quizLesson) quizLesson = lessonNow || (lessonVideo ? lessonKey(lessonVideo) : "");
     if (busy && Date.now() - quizDiagAt > 5000) {
       quizDiagAt = Date.now();
       pushLog("warn", "弹题已出现，但上一轮处理还没结束（busy）");
@@ -724,6 +769,7 @@ const tick = async (): Promise<void> => {
     await handleQuiz(quiz);
     return;
   }
+  if (!quiz && quizLesson && !document.querySelector(".ai-class-exercise-dialog")) quizLesson = "";
   if (quizStage === 3) {
     quizKey = "";
     quizStage = 0;
@@ -738,6 +784,11 @@ const tick = async (): Promise<void> => {
   const currentLesson = lessonKey(video);
   if (currentLesson && currentLesson !== lastLesson) {
     lastLesson = currentLesson;
+    quizKey = "";
+    quizStage = 0;
+    quizAttempts = 0;
+    closeRetries = 0;
+    quizLesson = "";
     speedUiApplied = false;
     qualityApplied = false;
     speedWarned = false;
