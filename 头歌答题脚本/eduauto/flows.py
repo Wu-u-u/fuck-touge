@@ -15,8 +15,8 @@ from eduauto.page import Page
 from eduauto.archive import (Chapter, find_level, load_answers, sync_chapter_name,
                              write_back_answers, write_scan_skeleton)
 from eduauto.util import die, fmt_secs, log, norm
-from eduauto.answers import (answer_to_toml, mark_test_result, read_saved_answer,
-                            read_test_result, wait_outcome)
+from eduauto.answers import (answer_to_toml, mark_test_result, read_editor_code,
+                            read_saved_answer, read_test_result, wait_outcome)
 from eduauto.ai import AIError, draft_answer, record_operation
 from eduauto.browser import classroom_page, ensure_browser, ensure_login, stop_browser
 from eduauto.config import load_course_order, load_state, remember_course_order, setup_slot
@@ -638,7 +638,22 @@ def _ai_fill_answer(page: Page, st: dict, lv, ch: Chapter, idx: int, cfg: dict) 
     if not body.strip():
         record_operation("fail", f"{ch.name} 第{idx}关：页面题面为空", "error")
         return False
-    prompt = body[-8000:]
+    # 代码题必须把当前编辑器模板一起发给模型；否则模型只给函数，丢失
+    # include/main，平台编译会因 cin/cout 未声明而失败。
+    editor = ""
+    if kind == "code":
+        try:
+            editor = str(read_editor_code(page, timeout=5) or "")
+        except (RuntimeError, cdp.CDPError):
+            editor = ""
+    prompt = body[:12000]
+    if editor.strip():
+        prompt += (
+            "\n\n当前编辑器里的原始模板。请以模板为骨架补齐实现，保留 "
+            "include、using 和函数签名；如果模板/平台已经提供 main，不要再定义 "
+            "main（不要造成 main 重定义）；不要输出 Markdown：\n"
+            + editor
+        )
     answers_path = Path(str(cfg["run"]["answers"]))
 
     # 多文件关卡：逐文件问 AI，写回 files 子块；不自动提交。
@@ -684,7 +699,8 @@ def _ai_fill_answer(page: Page, st: dict, lv, ch: Chapter, idx: int, cfg: dict) 
     for attempt in (1, 2):
         try:
             answer = draft_answer(prompt, cfg, kind=kind,
-                                  context=f"{ch.name} 第{idx}关 {st.get('name','')}")
+                                  context=f"{ch.name} 第{idx}关 {st.get('name','')}，共 {st.get('choiceCount', 0)} 题",
+                                  choice_count=int(st.get('choiceCount', 0) or 0) if kind == "choice" else 0)
             lv.answer = answer
             payload = answer_to_toml(kind, answer)
             changed = write_back_answers(answers_path, {ch.name: {idx: payload}}, force=True)
@@ -1067,6 +1083,8 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
     if not 0 < login_timeout <= 600:
         die("login_timeout 必须在 (0, 600] 秒")
     cfg.setdefault("run", {})["login_timeout"] = login_timeout
+    if hasattr(args, "ai"):
+        cfg["run"]["ai"] = bool(getattr(args, "ai"))
     answers_path = course.answers or find_answers_file(cfg, course.code)
     if answers_path is None:
         die(f"课程「{course.name}」还没有答案档案：先 python3 答题.py cd {course.name}")

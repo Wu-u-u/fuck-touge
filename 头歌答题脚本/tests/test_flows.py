@@ -468,6 +468,27 @@ check("AI 自动填空答案并写档案",
       and _ai_data["chapters"][0]["levels"][0]["answer"] == "B",
       f"ok={_ok} lv={_ai_ch.levels[0].answer} data={_ai_data}")
 
+# 代码题必须把编辑器模板（尤其已有 main）交给 AI，且提示不要重复 main
+_ai_code_arch = _ai_tmp / "ai-code.toml"
+_ai_code_arch.write_text(
+    "[[chapters]]\nname = \"Code章\"\nhomework_id = \"3\"\n\n"
+    "[[chapters.levels]]\nname = \"L1\"\nanswer = \"\"\n",
+    encoding="utf-8")
+_ai_code_ch = Chapter({"name": "Code章", "homework_id": "3",
+                       "levels": [{"name": "L1", "answer": ""}]})
+_ai_code_prompt = {}
+def _capture_code(prompt, cfg, **kwargs):
+    _ai_code_prompt["text"] = prompt
+    return "#include <iostream>\nint f(int x){return x;}"
+with _patch.object(flows, "read_editor_code", lambda page, timeout=5: "#include <iostream>\nint main(){return 0;}"), \
+     _patch.object(flows, "draft_answer", _capture_code):
+    _code_ok = flows._ai_fill_answer(_AIPage(), {"hasEditor": True}, _ai_code_ch.levels[0],
+                                     _ai_code_ch, 1, {"run": {"answers": str(_ai_code_arch), "ai": True}})
+check("AI 代码题提示包含编辑器模板并禁止重复 main",
+      _code_ok and "#include <iostream>" in _ai_code_prompt.get("text", "")
+      and "不要再定义 main" in _ai_code_prompt.get("text", ""),
+      f"ok={_code_ok} prompt={_ai_code_prompt.get('text','')[:200]}")
+
 _ai_mf_arch = _ai_tmp / "ai-mf.toml"
 _ai_mf_arch.write_text(
     "[[chapters]]\nname = \"MF章\"\nhomework_id = \"2\"\n\n"

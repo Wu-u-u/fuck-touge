@@ -54,8 +54,14 @@ def from_config(cfg: dict) -> AIConfig:
     )
 
 
-def _system_prompt(kind: str) -> str:
+def _system_prompt(kind: str, choice_count: int = 0) -> str:
     if kind == "choice":
+        if choice_count > 1:
+            return (
+                f"你是一个头歌选择题答题助手。本题包含 {choice_count} 个小题；"
+                f"请按题号顺序只输出 {choice_count} 个选项字母，用英文逗号分隔；"
+                "不要解释，不要 Markdown，不要输出题号。"
+            )
         return (
             "你是一个头歌选择题答题助手。只输出最终选项字母，多个选项用英文逗号分隔；"
             "不要解释，不要 Markdown，不要输出题号。"
@@ -66,17 +72,21 @@ def _system_prompt(kind: str) -> str:
     )
 
 
-def normalize_answer(text: str, kind: str) -> str:
+def normalize_answer(text: str, kind: str, choice_count: int = 0) -> str:
     """把模型输出收敛成可粘贴格式：choice 只留字母，code 去围栏。"""
     text = str(text or "").strip()
     if kind == "choice":
+        # 只认独立的 A/B/C 字母，避免把 Java、JSON 里的字母当选项。
+        letters = [c.upper() for c in re.findall(
+            r"(?<![A-Za-z])([A-Za-z])(?![A-Za-z])", text)]
+        if choice_count > 1:
+            # 多题选择：保留题号顺序，绝不 set/排序。
+            if len(letters) < choice_count:
+                raise AIError(f"AI 只返回 {len(letters)} 个选项，需要 {choice_count} 个")
+            return ",".join(letters[:choice_count])
         compact = text.strip()
         if re.fullmatch(r"[A-Za-z]{1,8}", compact):
             letters = [c.upper() for c in compact]
-        else:
-            # 只认独立的 A/B/C 字母，避免把 Java、JSON 里的字母当选项
-            letters = [c.upper() for c in re.findall(
-                r"(?<![A-Za-z])([A-Za-z])(?![A-Za-z])", text)]
         letters = sorted(set(letters))
         if not letters:
             raise AIError("AI 没有返回独立选项字母")
@@ -88,7 +98,7 @@ def normalize_answer(text: str, kind: str) -> str:
 
 
 def draft_answer(prompt: str, cfg: dict, *, kind: str = "code",
-                 context: str = "") -> str:
+                 context: str = "", choice_count: int = 0) -> str:
     """调用 OpenAI-compatible /chat/completions，返回纯文本草稿。"""
     if not str(prompt or "").strip():
         raise AIError("题目为空")
@@ -96,7 +106,7 @@ def draft_answer(prompt: str, cfg: dict, *, kind: str = "code",
     api_key = str(ac.api_key or "").strip() or os.environ.get(ac.api_key_env, "").strip()
     if not api_key:
         raise AIError(f"未设置 {ac.api_key_env}；只生成草稿，不读取配置文件里的密钥")
-    messages = [{"role": "system", "content": _system_prompt(kind)}]
+    messages = [{"role": "system", "content": _system_prompt(kind, choice_count)}]
     user = str(prompt).strip()
     if context.strip():
         user = f"{user}\n\n补充上下文：\n{context.strip()}"
@@ -126,7 +136,7 @@ def draft_answer(prompt: str, cfg: dict, *, kind: str = "code",
         raise AIError("AI 返回缺少 choices[0].message.content") from e
     if not str(text or "").strip():
         raise AIError("AI 返回空内容")
-    result = normalize_answer(str(text), kind)
+    result = normalize_answer(str(text), kind, choice_count)
     if not str(result or "").strip():
         raise AIError("AI 返回空内容")
     return result
