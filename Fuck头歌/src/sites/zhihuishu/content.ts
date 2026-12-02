@@ -23,7 +23,7 @@ import {
   type ZhsWatch,
 } from "./types";
 import { correctOptionIndexes, findClose, findQuiz, findSubmit, normalizeQuizTitle, optionsOf, textOf, visible } from "./quiz-dom";
-import { findVideo, isStudyPage, itemCompleted } from "./page";
+import { findVideo, isStudyPage, itemCompleted, lessonPercent } from "./page";
 import { isVideoAtEnd, shouldAdvanceOnComplete, shouldRestartReview } from "./review";
 import { bestQualityIndex, qualityRank } from "./quality";
 import { watchAdvanced } from "./watch";
@@ -88,6 +88,8 @@ let lastLesson = "";
 let quizDiagAt = 0;
 let quizLesson = "";
 const staleQuizzes = new WeakSet<Element>();
+let replayKey = "";
+let replayCount = 0;
 let qualityApplied = false;
 let speedUiApplied = false;
 let lastSpeedAttempt = 0;
@@ -784,6 +786,8 @@ const tick = async (): Promise<void> => {
   const currentLesson = lessonKey(video);
   if (currentLesson && currentLesson !== lastLesson) {
     lastLesson = currentLesson;
+    replayKey = "";
+    replayCount = 0;
     quizKey = "";
     quizStage = 0;
     quizAttempts = 0;
@@ -855,6 +859,34 @@ const tick = async (): Promise<void> => {
   if (platformCompleted && shouldAdvanceOnComplete(
     config.reviewCompleted, lesson, reviewLessonKey, isVideoAtEnd(video.currentTime, video.duration, video.ended),
   )) {
+    // 视频到结尾但目录只有 70%~90%：多半是随堂练习没登记，平台不给完成。
+    // 真实点击视频（ended 状态会原生从 0 重播），把这一节重新走完；最多 2 次，避免死循环。
+    if (config.autoNext && video.ended) {
+      await sleep(800);
+      const percent = lessonPercent(currentItem());
+      if (percent !== null && percent < 100) {
+        const key = chapterText() || lesson;
+        if (replayKey !== key) {
+          replayKey = key;
+          replayCount = 0;
+        }
+        if (replayCount < 2) {
+          replayCount++;
+          if (await click(video, "重播未完成课程")) {
+            lastWatchAt = 0;
+            lastVideoTime = 0;
+            pushLog("warn", `本节仅 ${Math.round(percent)}%，重播第 ${replayCount} 次`);
+            writeStatus("playing", `本节未完成（${Math.round(percent)}%），从头重播`);
+            return;
+          }
+        } else {
+          pushLog("warn", `本节重播 ${replayCount} 次仍未完成，继续下一节`);
+        }
+      } else {
+        replayKey = "";
+        replayCount = 0;
+      }
+    }
     if (config.autoNext) {
       await goNext();
     } else {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { findVideo, itemCompleted } from "../../src/sites/zhihuishu/page";
+import { findVideo, itemCompleted, lessonPercent } from "../../src/sites/zhihuishu/page";
 
 const layout = (el: Element): void => {
   el.getBoundingClientRect = () => ({
@@ -54,5 +54,16 @@ describe("zhihuishu lesson completion", () => {
     expect(itemCompleted(items[0])).toBe(true);
     expect(itemCompleted(items[1])).toBe(true);
     expect(itemCompleted(items[2])).toBe(false);
+    expect(lessonPercent(items[2])).toBe(42);
+  });
+
+  it("reads old-player completion and percent text", () => {
+    document.body.innerHTML = `
+      <li class="clearfix video current_play"><i class="time_icofinish"></i>旧版已完成</li>
+      <li class="clearfix video"><span>已学习 70%</span></li>`;
+    const items = [...document.querySelectorAll<HTMLElement>(".clearfix.video")];
+    expect(itemCompleted(items[0])).toBe(true);
+    expect(lessonPercent(items[1])).toBe(70);
+    expect(itemCompleted(items[1])).toBe(false);
   });
 });
