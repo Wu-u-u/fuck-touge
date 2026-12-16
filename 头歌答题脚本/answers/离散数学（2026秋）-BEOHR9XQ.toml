@@ -1,0 +1,63 @@
+# 头歌答题档案（课程自动生成）
+# 课程：离散数学（2026秋）（BEOHR9XQ）
+# 用 harvest 补章节骨架并采集答案；run 使用本文件。
+
+version = 1
+
+[[chapters]]
+name = "【离散结构（2025秋）】第1章 命题逻辑"
+homework_id = "3965294"
+
+[[chapters.levels]]
+name = "单项选择题"
+answer = [["D"], ["A"], ["B"], ["C"], ["D"], ["A"], ["B"], ["D"], ["B"], ["A"], ["B"], ["D"], ["A"], ["A"], ["D"], ["B"], ["A"], ["A"], ["D"], ["B"], ["A"], ["B"], ["A"], ["B"], ["C"], ["C"]]
+
+[[chapters.levels]]
+name = "判断题"
+answer = [["A"], ["B"], ["B"], ["B"], ["A"], ["B"], ["B"], ["B"], ["B"], ["B"]]
+
+[[chapters]]
+name = "【离散结构（2025秋）】第2章 谓词逻辑"
+homework_id = "3965295"
+
+[[chapters.levels]]
+name = "单项选择题"
+answer = [["D"], ["C"], ["A"], ["A"], ["D"], ["A"], ["B"], ["A"], ["D"], ["C"], ["C"], ["C"], ["A"], ["A"], ["A"], ["B"], ["A"], ["B"], ["B"], ["A"]]
+
+
+[[chapters.levels]]
+name = "判断题"
+answer = [["A"], ["B"], ["B"], ["A"], ["A"]]
+
+[[chapters]]
+name = "【离散结构（2025秋）】第3章 集合"
+homework_id = "3965296"
+
+[[chapters.levels]]
+name = "单项选择题"
+answer = [["C"], ["A"], ["D"], ["C"], ["D"], ["A"], ["D"], ["D"], ["A"], ["C"], ["A"], ["B"], ["B"], ["B"], ["C"], ["D"], ["A"]]
+
+[[chapters]]
+name = "【离散结构（2025秋）】第4章 关系"
+homework_id = "3965298"
+
+[[chapters.levels]]
+name = "单项选择题"
+answer = [["B"], ["D"], ["D"], ["C"], ["A"], ["D"], ["A"], ["D"], ["C"], ["B"], ["A"], ["B"], ["C"], ["A"], ["D"], ["B"], ["A"], ["A"], ["C"], ["B"], ["C"], ["A"], ["C"], ["B"], ["B"], ["A"], ["B"], ["B"]]
+
+[[chapters.levels]]
+name = "判断题"
+answer = [["A"], ["A"], ["A"], ["A"], ["B"], ["A"], ["A"], ["B"], ["B"]]
+
+[[chapters]]
+name = "【离散结构（2025秋）】第5章 函数"
+homework_id = "3965297"
+
+[[chapters.levels]]
+name = "单项选择题"
+answer = [["D"],["A"],["C"],["B"],["D"],["C"],["D"],["A"],["D"],["A"],["B"],["B"],["B"],["C"],["A"]]
+
+[[chapters.levels]]
+name = "判断题"
+answer = [["B"], ["A"], ["B"], ["A"]]
+

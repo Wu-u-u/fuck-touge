@@ -1,0 +1,829 @@
+# 头歌答题档案（课程自动生成）
+# 课程：数据结构与算法2026秋季（ltxojfnp）
+# 用 harvest 补章节骨架并采集答案；run 使用本文件。
+
+version = 1
+
+[[chapters]]
+name = "2026数据结构实验一：线性表"
+homework_id = "4253927"
+
+[[chapters.levels]]
+name = "删除有序顺序表中的重复项"
+multi = false
+answer = '''
+#include<iostream>
+using namespace std;
+#define MAXSIZE 100
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+
+typedef struct SqList
+{
+    int *elem;
+    int length;
+}SqList;
+
+int removeDuplicates(SqList &L)
+{
+    if (L.length <= 0) return 0;
+    int j = 0;
+    for (int i = 1; i < L.length; ++i) {
+        if (L.elem[i] != L.elem[j]) L.elem[++j] = L.elem[i];
+    }
+    L.length = j + 1;
+    return L.length;
+}
+'''
+
+[[chapters.levels]]
+name = "单链表逆置"
+multi = false
+answer = '''
+#include <iostream>
+using namespace std;
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+typedef struct LNode { int data; struct LNode *next; }LNode, *LinkList;
+void ListReverse(LinkList &L)
+{
+    if (!L) return;
+    LNode *p = L->next, *q; L->next = nullptr;
+    while (p) { q=p->next; p->next=L->next; L->next=p; p=q; }
+}
+'''
+
+[[chapters.levels]]
+name = "链表的倒数第k个结点"
+multi = false
+answer = '''
+#include <iostream>
+using namespace std;
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+typedef struct LNode { int data; struct LNode *next; }LNode, *LinkList;
+LNode* Last_kth_node(LinkList &L,int k)
+{
+    if (!L || k <= 0) return nullptr;
+    LNode *fast=L->next,*slow=L->next;
+    for (int i=0;i<k;i++){ if(!fast) return nullptr; fast=fast->next; }
+    while(fast){ fast=fast->next; slow=slow->next; }
+    return slow;
+}
+'''
+
+[[chapters.levels]]
+name = "括号匹配"
+multi = false
+answer = '''
+#include <iostream>
+#include <cstdlib>
+#include <stack>
+using namespace std;
+int isValid(char * str)
+{
+    stack<char> st;
+    for (char *p=str; p && *p; ++p) {
+        char c=*p;
+        if(c=='('||c=='['||c=='{') st.push(c);
+        else if(c==')'||c==']'||c=='}'){
+            if(st.empty()) return 0;
+            char t=st.top(); st.pop();
+            if((c==')'&&t!='(')||(c==']'&&t!='[')||(c=='}'&&t!='{')) return 0;
+        }
+    }
+    return st.empty()?1:0;
+}
+'''
+
+[[chapters.levels]]
+name = "找出游戏的获胜者"
+multi = false
+answer = '''
+#include <iostream>
+#include <cstdlib>
+#include <queue>
+using namespace std;
+int findTheWinner(int n, int k)
+{
+    if(n<=0) return 0;
+    queue<int> q; for(int i=1;i<=n;i++) q.push(i);
+    while(q.size()>1){ for(int i=1;i<k;i++){q.push(q.front());q.pop();} q.pop(); }
+    return q.front();
+}
+'''
+
+[[chapters.levels]]
+name = "坏掉的键盘"
+multi = false
+answer = '''
+#include <iostream>
+#include <cstdlib>
+#include <string>
+using namespace std;
+
+bool isLongPressedStr(string origin,string typed)
+{
+    int i = 0, j = 0;
+    while (j < (int)typed.size()) {
+        if (i < (int)origin.size() && origin[i] == typed[j]) {
+            i++; j++;
+        } else if (j > 0 && typed[j] == typed[j-1]) {
+            j++;
+        } else {
+            return false;
+        }
+    }
+    return i == (int)origin.size();
+}
+'''
+
+[[chapters]]
+name = "第一章作业"
+homework_id = "4178441"
+
+[[chapters.levels]]
+name = "第一章作业"
+answer = [["C"], ["C"], ["D"], ["A"], ["D"], ["A"], ["A"], ["A"], ["B"], ["B"]]
+
+[[chapters]]
+name = "第四章作业-新"
+homework_id = "4246736"
+
+[[chapters.levels]]
+name = "第四章作业"
+answer = [["C"], ["B"], ["C"], ["B"], ["B"], ["D"], ["B"], ["A"], ["B"], ["A"]]
+
+[[chapters]]
+name = "第二章作业"
+homework_id = "4211360"
+
+[[chapters.levels]]
+name = "第二章作业"
+answer = [["B"], ["A"], ["A"], ["D"], ["C"], ["C"], ["C"], ["B"], ["D"], ["A"], ["C"], ["A"], ["D"], ["D"], ["C"]]
+
+[[chapters]]
+name = "第三章作业"
+homework_id = "4211359"
+
+[[chapters.levels]]
+name = "第三章作业"
+answer = [["B"], ["D"], ["B"], ["B"], ["C"], ["B"], ["D"], ["B"], ["C"], ["D"]]
+
+[[chapters]]
+name = "2026数据结构实验二：树"
+homework_id = "4288115"
+
+[[chapters.levels]]
+name = "先序创建二叉树"
+answer = '''
+#include<iostream>
+using namespace std;
+
+typedef struct BiTNode
+{
+	char data;
+	struct BiTNode *lchild,*rchild;
+}BiTNode,*BiTree;
+
+
+void CreateBiTree(BiTree &T)
+{
+	char ch;
+	cin >> ch;
+	if (ch == '#') {
+		T = NULL;
+	} else {
+		T = new BiTNode;
+		T->data = ch;
+		CreateBiTree(T->lchild);
+		CreateBiTree(T->rchild);
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "两棵树是否相同"
+answer = '''
+#include<iostream>
+using namespace std;
+
+typedef struct BiTNode
+{
+	char data;
+	struct BiTNode *lchild,*rchild;
+}BiTNode,*BiTree;
+
+
+int CmpTree(BiTree T1,BiTree T2)
+{
+	if (T1 == NULL && T2 == NULL) return 1;
+	if (T1 == NULL || T2 == NULL) return 0;
+	if (T1->data != T2->data) return 0;
+	return CmpTree(T1->lchild, T2->lchild) && CmpTree(T1->rchild, T2->rchild);
+}
+'''
+
+[[chapters.levels]]
+name = "合并两棵二叉树"
+answer = '''
+#include<iostream>
+using namespace std;
+
+typedef struct BiTNode
+{
+	int data;
+	struct BiTNode *lchild,*rchild;
+}BiTNode,*BiTree;
+
+
+BiTree MergeTree(BiTree T1,BiTree T2)
+{
+	if (T1 == NULL) return T2;
+	if (T2 == NULL) return T1;
+	BiTree T = new BiTNode;
+	T->data = T1->data + T2->data;
+	T->lchild = MergeTree(T1->lchild, T2->lchild);
+	T->rchild = MergeTree(T1->rchild, T2->rchild);
+	return T;
+}
+'''
+
+[[chapters.levels]]
+name = "交换二叉树左右孩子"
+answer = '''
+#include<iostream>
+using namespace std;
+
+typedef struct BiTNode
+{
+	char data;
+	struct BiTNode *lchild,*rchild;
+}BiTNode,*BiTree;
+
+
+void SwapBiTree(BiTree &T)
+{
+	if (T == NULL) return;
+	BiTree tmp = T->lchild;
+	T->lchild = T->rchild;
+	T->rchild = tmp;
+	SwapBiTree(T->lchild);
+	SwapBiTree(T->rchild);
+}
+'''
+
+[[chapters.levels]]
+name = "完全二叉树判断"
+answer = '''
+#include<iostream>
+#include<queue>
+using namespace std;
+
+typedef struct BiTNode
+{
+	char data;
+	struct BiTNode *lchild,*rchild;
+}BiTNode,*BiTree;
+
+
+int isCompleteTree(BiTree T)
+{
+	if (T == NULL) return 1;
+	queue<BiTree> q;
+	q.push(T);
+	bool seenNull = false;
+	while (!q.empty()) {
+		BiTree cur = q.front();
+		q.pop();
+		if (cur == NULL) {
+			seenNull = true;
+			continue;
+		}
+		if (seenNull) return 0;
+		q.push(cur->lchild);
+		q.push(cur->rchild);
+	}
+	return 1;
+}
+'''
+
+[[chapters.levels]]
+name = "二叉树的最近公共祖先"
+answer = '''
+#include<iostream>
+using namespace std;
+
+typedef struct BiTNode
+{
+	char data;
+	struct BiTNode *lchild, *rchild;
+} BiTNode, *BiTree;
+
+BiTree FindLCA(BiTree T, char x, char y)
+{
+	if (T == NULL) return NULL;
+	if (T->data == x || T->data == y) return T;
+	BiTree left = FindLCA(T->lchild, x, y);
+	BiTree right = FindLCA(T->rchild, x, y);
+	if (left != NULL && right != NULL) return T;
+	return left != NULL ? left : right;
+}
+'''
+
+[[chapters]]
+name = "第五章作业"
+homework_id = "4288114"
+
+[[chapters.levels]]
+name = "第五章作业"
+answer = ["A", "B", "B", "C", "A", "D", "C", "C", "A", "C", "A", "B", "D", "D", "C", "A", "A", "B", "C", "D"]
+
+[[chapters]]
+name = "第七章作业"
+homework_id = "4288117"
+
+[[chapters.levels]]
+name = "第七章作业"
+answer = [["C"],["D"],["A"],["B"],["C"],["A"],["D"],["B"],["A"],["B"],["D"],["A"],["D"],["C"],["D"],["A"],["B"],["C"],["C"],["A"]]
+
+[[chapters]]
+name = "第六章作业"
+homework_id = "4288116"
+
+[[chapters.levels]]
+name = "第六章作业"
+answer = [["C"],["B"],["C"],["B"],["A"],["C"],["D"],["A"],["C"],["B"],["B"],["D"],["D"],["D"],["C"],["C"],["A"],["A"],["C"],["D"]]
+
+[[chapters]]
+name = "2026数据结构实验三：图"
+homework_id = "4289070"
+
+[[chapters.levels]]
+name = "图的邻接矩阵创建和DFS"
+answer = '''#include <iostream>
+using namespace std;
+
+#define MVNum 100
+
+typedef struct {
+	char vexs[MVNum];	//顶点集  
+	int arcs[MVNum][MVNum];		//邻接矩阵
+	int vexnum, arcnum;	//图当前的顶点数和边数
+}AMGraph;
+
+int LocateVex(AMGraph G,char u)
+ {
+	int i;
+	for(i=0;i<G.vexnum;++i)
+	{
+		if(u==G.vexs[i])
+		{
+			return i;
+		}
+	}
+	return -1;
+ }
+
+void CreateUDN(AMGraph &G, int vexnum, int arcnum) {
+	G.vexnum = vexnum;
+	G.arcnum = arcnum;
+	for (int i = 0; i < vexnum; i++) cin >> G.vexs[i];
+	for (int i = 0; i < vexnum; i++)
+		for (int j = 0; j < vexnum; j++) G.arcs[i][j] = 0;
+	for (int k = 0; k < arcnum; k++) {
+		char u, v;
+		cin >> u >> v;
+		int i = LocateVex(G, u);
+		int j = LocateVex(G, v);
+		G.arcs[i][j] = 1;
+		G.arcs[j][i] = 1;
+	}
+}
+
+bool visited[MVNum] = {false};
+
+void DFS(AMGraph G,int v)
+{
+	visited[v] = true;
+	cout << G.vexs[v];
+	for (int w = 0; w < G.vexnum; w++)
+		if (G.arcs[v][w] && !visited[w])
+			DFS(G, w);
+}
+'''
+
+[[chapters.levels]]
+name = "图的邻接表创建"
+answer = '''#include <iostream>
+using namespace std;
+
+#define MVNum 100
+
+typedef struct ArcNode{		//定义边结点
+	int adjvex;           //存储邻接点在顶点数组中的下标
+	struct ArcNode *nextarc;
+}ArcNode;
+
+typedef struct VNode{		//定义顶点结点
+	char data;
+	ArcNode *firstarc;
+}VNode;
+
+typedef struct ALGraph{	        //定义图的结构体类型
+	VNode vertices[MVNum];      
+	int vexnum, arcnum;	//图当前的顶点数和边数
+}ALGraph;
+
+
+//定位顶点下标
+int LocateVex(ALGraph G, char v) 
+{
+	for (int i = 0; i < G.vexnum; i++) {
+		if (G.vertices[i].data == v)
+			return i;
+	}
+	return -1;
+}
+
+
+
+void insertArcNode(VNode &vnode, int adjvex) 
+{	
+	ArcNode *p = new ArcNode;
+	p->adjvex = adjvex;
+	p->nextarc = vnode.firstarc;
+	vnode.firstarc = p;
+}
+
+//采用邻接表，创建无向图G
+void CreateUDN(ALGraph &G, int vexnum, int arcnum) 
+{
+	G.vexnum = vexnum;      //初始化图的总顶点数  
+	G.arcnum = arcnum;     //初始化图的总边数  
+	for (int i = 0; i < G.vexnum; i++) 
+	{	//初始图中的顶点信息
+		cin>>G.vertices[i].data;
+		G.vertices[i].firstarc = NULL;
+	}
+	char vex_one, vex_two;	//一条边依附的两个顶点vex_one和vex_two 
+	for (int k = 0; k < G.arcnum; k++) {
+		cin >> vex_one >> vex_two;
+		int i = LocateVex(G, vex_one);
+		int j = LocateVex(G, vex_two);
+		insertArcNode(G.vertices[i], j);
+		insertArcNode(G.vertices[j], i);
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "K顶点"
+answer = '''#include <iostream>
+using namespace std;
+
+#define MVNum 100
+
+typedef struct {
+	char vexs[MVNum];	//顶点集  
+	int arcs[MVNum][MVNum];		//邻接矩阵
+	int vexnum, arcnum;	//图当前的顶点数和边数
+}AMGraph;
+
+void printKv(AMGraph G)
+{
+	for (int i = 0; i < G.vexnum; i++) {
+		int out = 0, in = 0;
+		for (int j = 0; j < G.vexnum; j++) {
+			out += G.arcs[i][j];
+			in += G.arcs[j][i];
+		}
+		if (out > in) cout << G.vexs[i];
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "有向图路径判断"
+answer = '''#include <iostream>
+using namespace std;
+
+#define MVNum 100
+
+typedef struct ArcNode{		//定义边结点
+	int adjvex;           //存储邻接点在顶点数组中的下标
+	struct ArcNode *nextarc;
+}ArcNode;
+
+typedef struct VNode{		//定义顶点结点
+	char data;
+	ArcNode *firstarc;
+}VNode;
+
+typedef struct ALGraph{	        //定义图的结构体类型
+	VNode vertices[MVNum];      
+	int vexnum, arcnum;	//图当前的顶点数和边数
+}ALGraph;
+
+
+bool visited[MVNum] = {false};
+
+int validPath(ALGraph G,int i,int j)
+{
+	for (int k = 0; k < G.vexnum; k++) visited[k] = false;
+	int stack[MVNum];
+	int top = 0;
+	stack[top++] = i;
+	visited[i] = true;
+	while (top > 0) {
+		int v = stack[--top];
+		if (v == j) return 1;
+		for (ArcNode *p = G.vertices[v].firstarc; p != NULL; p = p->nextarc) {
+			if (!visited[p->adjvex]) {
+				visited[p->adjvex] = true;
+				stack[top++] = p->adjvex;
+			}
+		}
+	}
+	return 0;
+}
+'''
+
+[[chapters.levels]]
+name = "无重复字符串的排列组合"
+answer = '''#include <iostream>
+#include <cstdlib>
+#include <string>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+
+vector<string> permutation(string s)
+{
+	vector<string> res;
+	sort(s.begin(), s.end());
+	do {
+		res.push_back(s);
+	} while (next_permutation(s.begin(), s.end()));
+	return res;
+}
+'''
+
+[[chapters.levels]]
+name = "唯一拓扑序列"
+answer = '''#include <iostream>
+using namespace std;
+
+#define MVNum 100
+
+typedef struct {
+    char vexs[MVNum];             // 顶点集
+    int arcs[MVNum][MVNum];       // 邻接矩阵
+    int vexnum, arcnum;           // 图当前的顶点数和边数
+} AMGraph;
+
+int UniqueTopoSort(AMGraph G)
+{
+    int indeg[MVNum] = {0};
+    for (int i = 0; i < G.vexnum; i++)
+        for (int j = 0; j < G.vexnum; j++)
+            if (G.arcs[j][i]) indeg[i]++;
+    int done = 0;
+    while (done < G.vexnum) {
+        int zero = 0, pick = -1;
+        for (int i = 0; i < G.vexnum; i++)
+            if (indeg[i] == 0) { zero++; pick = i; }
+        if (zero != 1) return 0;
+        indeg[pick] = -1;
+        for (int j = 0; j < G.vexnum; j++)
+            if (G.arcs[pick][j]) indeg[j]--;
+        done++;
+    }
+    return 1;
+}
+'''
+
+[[chapters]]
+name = "第八章作业"
+homework_id = "4288118"
+
+[[chapters.levels]]
+name = "第八章作业"
+answer = "C,D,C,B,C,D,B,C,C,A,C,B,A,D,B,C,A,B,A,D"
+
+[[chapters]]
+name = "2026数据结构实验四：查找和排序"
+homework_id = "4289126"
+
+[[chapters.levels]]
+name = "旋转数组中最小值的位置"
+answer = '''
+#include <iostream>
+using namespace std;
+int searchMinLoc(int A[],int n)
+{
+    int left = 0, right = n - 1;
+    while (left < right)
+    {
+        int mid = left + (right - left) / 2;
+        if (A[mid] > A[right])
+            left = mid + 1;
+        else
+            right = mid;
+    }
+    return left;
+}
+'''
+[[chapters.levels]]
+name = "判断二叉排序树"
+answer = '''
+#include<iostream>
+#include<string>
+using namespace std;
+
+typedef struct BiTNode
+{
+	int data;
+	struct BiTNode *lchild,*rchild;
+}BiTNode,*BiTree;
+
+static bool isBSTreeHelper(BiTree T, long long minVal, long long maxVal)
+{
+	if (T == NULL)
+		return true;
+	if (T->data <= minVal || T->data >= maxVal)
+		return false;
+	return isBSTreeHelper(T->lchild, minVal, T->data) &&
+	       isBSTreeHelper(T->rchild, T->data, maxVal);
+}
+
+bool isBSTree(BiTree T)
+{
+	return isBSTreeHelper(T, -1000000000000000000LL, 1000000000000000000LL);
+}
+'''
+
+[[chapters.levels]]
+name = "查找重复元素"
+answer = '''
+#include<iostream>
+#include<map>
+#include<unordered_map>
+using namespace std;
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+
+
+bool NearbyDuplicate(int A[],int n,int k)
+{
+    unordered_map<int,int> last;
+    for(int i=0;i<n;i++)
+    {
+        if(last.find(A[i])!=last.end() && i-last[A[i]]<=k)
+            return true;
+        last[A[i]]=i;
+    }
+    return false;
+}
+'''
+
+[[chapters.levels]]
+name = "奇偶元素移动"
+answer = '''
+#include<iostream>
+using namespace std;
+#define MAXSIZE 100
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+
+typedef struct SqList
+{
+	int *R;		//顺序表基地址，元素存储位置为[1..length]						
+	int length;								
+}SqList;						
+
+void move(SqList L)
+{
+	int i = 1, j = L.length;
+	while (i < j)
+	{
+		while (i < j && L.R[i] % 2 != 0) i++;
+		while (i < j && L.R[j] % 2 == 0) j--;
+		if (i < j)
+		{
+			int t = L.R[i];
+			L.R[i] = L.R[j];
+			L.R[j] = t;
+			i++;
+			j--;
+		}
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "第k小的数"
+answer = '''
+#include<iostream>
+using namespace std;
+#define MAXSIZE 100
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+
+typedef struct SqList
+{
+	int *R;		//顺序表基地址，元素存储位置为[1..length]						
+	int length;								
+}SqList;						
+
+int partition(int a[], int low, int high)
+{
+	int pivot = a[low];
+	while (low < high)
+	{
+		while (low < high && a[high] >= pivot) high--;
+		a[low] = a[high];
+		while (low < high && a[low] <= pivot) low++;
+		a[high] = a[low];
+	}
+	a[low] = pivot;
+	return low;
+}
+
+int kth_elem(SqList L,int k)
+{
+	if (k < 1 || k > L.length) return -1;
+	int low = 1, high = L.length;
+	while (low <= high)
+	{
+		int p = partition(L.R, low, high);
+		if (p == k) return L.R[p];
+		else if (p < k) low = p + 1;
+		else high = p - 1;
+	}
+	return -1;
+}
+
+//可以在函数外定义其他函数进行调用
+'''
+
+[[chapters.levels]]
+name = "单链表排序"
+answer = '''
+#include <iostream>
+using namespace std;
+
+
+#define OK 1
+#define ERROR 0
+#define OVERFLOW -2
+typedef int Status;
+
+typedef struct LNode
+{
+	int data;										
+	struct LNode *next;   							
+}LNode, *LinkList;										
+
+
+void ListSort(LinkList &L)
+{
+	if (L == NULL || L->next == NULL || L->next->next == NULL)
+		return;
+	LNode *sorted = NULL;
+	LNode *cur = L->next;
+	while (cur != NULL)
+	{
+		LNode *next = cur->next;
+		if (sorted == NULL || sorted->data >= cur->data)
+		{
+			cur->next = sorted;
+			sorted = cur;
+		}
+		else
+		{
+			LNode *p = sorted;
+			while (p->next != NULL && p->next->data < cur->data)
+				p = p->next;
+			cur->next = p->next;
+			p->next = cur;
+		}
+		cur = next;
+	}
+	L->next = sorted;
+}
+'''
+

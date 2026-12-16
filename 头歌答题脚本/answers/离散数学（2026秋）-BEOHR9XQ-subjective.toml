@@ -1,0 +1,245 @@
+# 主观题作业答案与题目（纯文本，不使用 Markdown）
+version = 1
+
+[[subjective]]
+name = "01-02 命题公式的标准化"
+homework_id = "3965307"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965307/post"
+prompt = "求公式A=(p→¬q)→r的主析取范式和主合取范式。"
+answer = "A=(p→¬q)→r\n⇔¬(¬p∨¬q)∨r\n⇔(p∧q)∨r\n\n主析取范式：\n⇔(p∧q∧r)∨(p∧q∧¬r)∨(p∧¬q∧r)∨(¬p∧q∧r)∨(¬p∧¬q∧r)\n即 Σm(1,3,5,6,7)。\n\n主合取范式：\n⇔ΠM(0,2,4)\n⇔(p∨q∨r)∧(p∨¬q∨r)∧(¬p∨q∨r)。"
+image = "微信图片_20251009165735.jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "01-08 命题逻辑的自然推理系统"
+homework_id = "3965306"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965306/post"
+prompt = "用附加前提（CP）证明法构造下面推理的证明。\n前提：\n(p∧q)→r\n¬s∨p\nq\n结论：\ns→r"
+answer = "证明：\n① (p∧q)→r  前提引入\n② ¬s∨p  前提引入\n③ q  前提引入\n④ s  CP假设\n⑤ p  由②④析取三段论\n⑥ p∧q  由⑤③合取引入\n⑦ r  由①⑥假言推理\n⑧ s→r  由④—⑦CP\n\n所以 s→r。"
+image = "微信图片_20251009164805.jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "01-04 利用主范式判断公式类型"
+homework_id = "3965305"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965305/post"
+prompt = "对于命题公式A=(p→q)→r，\n① 求取该命题公式的主析取范式。要求：给出详细的公式化规法过程，并说明每步使用的置换规则。\n② 判断该命题公式的类型，并给出理由。"
+answer = "(p→q)→r\n⇔¬(¬p∨q)∨r（蕴涵等值式）\n⇔(p∧¬q)∨r（德摩根律、双重否定律）\n\np∧¬q\n⇔p∧¬q∧(r∨¬r)（排中律）\n⇔(p∧¬q∧r)∨(p∧¬q∧¬r)（分配律）\n\nr\n⇔(p∨¬p)∧(q∨¬q)∧r（排中律）\n⇔(p∧q∧r)∨(p∧¬q∧r)∨(¬p∧q∧r)∨(¬p∧¬q∧r)（分配律）\n\n合并去重得主析取范式：\n(¬p∧¬q∧r)∨(¬p∧q∧r)∨(p∧¬q∧¬r)∨(p∧¬q∧r)∨(p∧q∧r)\n即 Σm(1,3,4,5,7)。\n\n类型判断：\n取p=1,q=1,r=0，p→q=1，(p→q)→r=0，故不是重言式。\n取p=0,q=0,r=1，原式为1，故不是矛盾式。\n所以A是可满足式，不是重言式，也不是矛盾式。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "01-07 命题逻辑的自然推理系统"
+homework_id = "3965304"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965304/post"
+prompt = "在自然推理系统中，构造下面推理的正确性证明。\n前提：\n¬s\np\n¬(p∧q)∨r\nr→s\n\n结论：\n¬q\n\n提示：可以直接复制以下符号完成作业。\n① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩\n⑪ ⑫ ⑬ ⑭ ⑮ ⑯ ⑰ ⑱ ⑲ ⑳\n¬∧∨→↔"
+answer = "证明：\n① ¬s  前提引入\n② p  前提引入\n③ ¬(p∧q)∨r  前提引入\n④ r→s  前提引入\n⑤ ¬r  由④①拒取式\n⑥ ¬(p∧q)  由③⑤析取三段论\n⑦ q  反证假设\n⑧ p∧q  由②⑦合取引入\n⑨ 矛盾  由⑥⑧\n⑩ ¬q  由⑦—⑨否定引入\n\n所以 ¬q。"
+image = "微信图片_20251009161124.jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "01-06 命题逻辑的自然推理系统"
+homework_id = "3965303"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965303/post"
+prompt = "证明：下面各命题推得的结论是有效的：\n\n如果今天是星期三，那么我有离散数学或数字逻辑测验。如果离散数学课老师有事，那么没有离散数学测验。今天是星期三且离散数学老师有事。所以，我有一次数字逻辑测验。\n\n提示：可以直接复制以下符号完成作业。\n① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩\n⑪ ⑫ ⑬ ⑭ ⑮ ⑯ ⑰ ⑱ ⑲ ⑳\n¬∧∨→↔"
+answer = "设p：今天是星期三；q：我有离散数学测验；r：我有数字逻辑测验；s：离散数学老师有事。\n前提：p→(q∨r)，s→¬q，p∧s。\n\n证明：\n① p→(q∨r)  前提引入\n② s→¬q  前提引入\n③ p∧s  前提引入\n④ p  由③化简\n⑤ s  由③化简\n⑥ q∨r  由①④假言推理\n⑦ ¬q  由②⑤假言推理\n⑧ r  由⑥⑦析取三段论\n\n所以，我有一次数字逻辑测验。"
+image = "微信图片_20251009144042.jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "01-05 命题逻辑的自然推理系统"
+homework_id = "3965302"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965302/post"
+prompt = "用CP规则证明：\n¬q∨s，(t→¬u)→¬s⇒q→t\n\n提示：可以直接复制以下符号完成作业。\n① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩\n⑪ ⑫ ⑬ ⑭ ⑮ ⑯ ⑰ ⑱ ⑲ ⑳\n¬∧∨→↔"
+answer = "证明：\n① ¬q∨s  前提引入\n② (t→¬u)→¬s  前提引入\n③ q  CP假设\n④ s  由①③析取三段论\n⑤ ¬(t→¬u)  由②④拒取式\n⑥ t∧u  由⑤蕴涵等值式、德摩根律、双重否定律\n⑦ t  由⑥化简\n⑧ q→t  由③—⑦CP\n\n所以 q→t。"
+image = "微信图片_20251009163820 (1).jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "01-01 命题公式的标准化"
+homework_id = "3965301"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965301/post"
+prompt = "求公式(p→q)∧r的主析取范式以及主合取范式。"
+answer = "主析取范式：\n(p→q)∧r\n⇔(¬p∨q)∧r\n⇔(¬p∧r)∨(q∧r)\n⇔(¬p∧¬q∧r)∨(¬p∧q∧r)∨(p∧q∧r)\n即 Σm(1,3,7)。\n\n主合取范式：\n(p→q)∧r\n⇔ΠM(0,2,4,5,6)\n⇔(p∨q∨r)∧(p∨¬q∨r)∧(¬p∨q∨r)∧(¬p∨q∨¬r)∧(¬p∨¬q∨r)。"
+image = "微信图片_20251009144042 (1).jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "01-03 利用主范式判断公式类型。"
+homework_id = "3965300"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965300/post"
+prompt = "对于命题公式A=(p→q)∧r，\n\n求取该命题公式的主析取范式。要求：给出详细的公式化规法过程，并说明每步使用的置换规则。\n判断该命题公式的类型，并给出理由。"
+answer = "(p→q)∧r\n⇔(¬p∨q)∧r（蕴涵等值式）\n⇔(¬p∧r)∨(q∧r)（分配律）\n\n¬p∧r\n⇔¬p∧(q∨¬q)∧r（排中律）\n⇔(¬p∧q∧r)∨(¬p∧¬q∧r)（分配律）\n\nq∧r\n⇔(p∨¬p)∧q∧r（排中律）\n⇔(p∧q∧r)∨(¬p∧q∧r)（分配律）\n\n合并去重得主析取范式：\n(¬p∧¬q∧r)∨(¬p∧q∧r)∨(p∧q∧r)\n即 Σm(1,3,7)。\n\n类型判断：\n取p=1,q=0,r=1，p→q=0，原式为0，故不是重言式。\n取p=0,q=0,r=1，原式为1，故不是矛盾式。\n所以A是可满足式，不是重言式，也不是矛盾式。"
+image = "微信图片_20251009144042.jpg"
+max_attempts = 3
+
+[[subjective]]
+name = "02-08 谓词逻辑的自然推理系统"
+homework_id = "3965315"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965315/post"
+prompt = "在自然推理系统中证明以下推理的正确性。\n前提：\n∀x(Q(x)→R(x))\n∃x(Q(x)∧I(x))\n结论：\n∃x(R(x)∧I(x))"
+answer = "证明：\n① ∃x(Q(x)∧I(x))  前提引入\n② Q(c)∧I(c)  由①存在例示（ES）\n③ Q(c)  由②化简\n④ I(c)  由②化简\n⑤ ∀x(Q(x)→R(x))  前提引入\n⑥ Q(c)→R(c)  由⑤全称例示（US）\n⑦ R(c)  由③⑥假言推理\n⑧ R(c)∧I(c)  由⑦④合取引入\n⑨ ∃x(R(x)∧I(x))  由⑧存在推广（EG）\n\n所以结论∃x(R(x)∧I(x))成立。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-02 闭式的解释"
+homework_id = "3965314"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965314/post"
+prompt = "给定解释I如下：\n① 个体域: D=\n2,3\n② D中特定函数f(x)为：\n f(2)=3\n f(3)=2\n③ D中特定谓词L(x,y)为：\n L(2,2)=L(3,3)=1\n L(2,3)=L(3,2)=0\n在解释I下求∃x∀yL(f(x),y)的值。"
+answer = "在解释I下，个体域D={2,3}，f(2)=3，f(3)=2。\n\n① 取x=2：f(2)=3，判断∀yL(3,y)。\n   y=2时L(3,2)=0，故∀yL(3,y)为假。\n② 取x=3：f(3)=2，判断∀yL(2,y)。\n   y=3时L(2,3)=0，故∀yL(2,y)为假。\n\nD中两个个体都使命题公式为假，所以∃x∀yL(f(x),y)在解释I下的真值为0。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-07 谓词逻辑的自然推理系统"
+homework_id = "3965313"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965313/post"
+prompt = "构造如下推理的正确性证明\n前提：\n    ∀x(F(x)→¬G(x))\n    ∀xG(x)∨∀xH(x)\n    ∃x¬H(x)\n结论：\n    ∃x¬F(x)"
+answer = "证明：\n① ∃x¬H(x)  前提引入\n② ¬H(c)  由①存在例示（ES）\n③ ¬∀xH(x)  由②按量词否定（∃x¬H(x)⇔¬∀xH(x)）\n④ ∀xG(x)∨∀xH(x)  前提引入\n⑤ ∀xG(x)  由④③析取三段论\n⑥ G(c)  由⑤全称例示（US）\n⑦ ∀x(F(x)→¬G(x))  前提引入\n⑧ F(c)→¬G(c)  由⑦全称例示\n⑨ ¬F(c)  由⑥⑧拒取式\n⑩ ∃x¬F(x)  由⑨存在推广（EG）\n\n所以结论∃x¬F(x)成立。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-06 谓词逻辑的自然推理系统"
+homework_id = "3965312"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965312/post"
+prompt = "在谓词逻辑中证明如下推理是有效的。\n\n∀x(F(x)→(G(y)∧R(x)))，∃xF(x)⇒∃x(F(x)∧R(x))"
+answer = "证明：\n① ∃xF(x)  前提引入\n② F(c)  由①存在例示（ES）\n③ ∀x(F(x)→(G(y)∧R(x)))  前提引入\n④ F(c)→(G(y)∧R(c))  由③全称例示（US）\n⑤ G(y)∧R(c)  由②④假言推理\n⑥ R(c)  由⑤化简\n⑦ F(c)∧R(c)  由②⑥合取引入\n⑧ ∃x(F(x)∧R(x))  由⑦存在推广（EG）\n\n所以结论∃x(F(x)∧R(x))成立。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-05 谓词逻辑的自然推理系统"
+homework_id = "3965311"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965311/post"
+prompt = "在自然推理系统中, 构造下面推理的证明:\n前提：\n¬∃x(F(x)∧H(x))\n∀x(G(x)→H(x))\n\n结论：\n∀x(G(x)→¬F(x))"
+answer = "证明：\n① ¬∃x(F(x)∧H(x))  前提引入\n② ∀x¬(F(x)∧H(x))  由①量词否定\n③ ∀x(G(x)→H(x))  前提引入\n④ G(c)  附加前提（CP假设）\n⑤ G(c)→H(c)  由③全称例示（US）\n⑥ H(c)  由④⑤假言推理\n⑦ ¬(F(c)∧H(c))  由②全称例示\n⑧ ¬F(c)∨¬H(c)  由⑦德摩根律\n⑨ ¬F(c)  由⑥⑧析取三段论\n⑩ G(c)→¬F(c)  由④—⑨CP\n⑪ ∀x(G(x)→¬F(x))  由⑩全称推广（UG）\n\n所以结论∀x(G(x)→¬F(x))成立。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-04 谓词逻辑的自然推理系统"
+homework_id = "3965310"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965310/post"
+prompt = "用归谬法证明\n前提：\n∀x(F(x)→¬G(x))\n∀x(G(x)∨R(x))\n∃x¬R(x)\n结论：\n∃x¬F(x)"
+answer = "用归谬法证明，即把结论的否定作为附加前提，推出矛盾。\n\n① ∀x(F(x)→¬G(x))  前提引入\n② ∀x(G(x)∨R(x))  前提引入\n③ ∃x¬R(x)  前提引入\n④ ¬R(c)  由③存在例示（ES），c为新的个体常项\n⑤ ¬∃x¬F(x)  结论的否定（归谬假设）\n⑥ ∀xF(x)  由⑤量词否定\n⑦ F(c)  由⑥全称例示（US）\n⑧ F(c)→¬G(c)  由①全称例示\n⑨ ¬G(c)  由⑦⑧假言推理\n⑩ G(c)∨R(c)  由②全称例示\n⑪ R(c)  由⑨⑩析取三段论\n⑫ R(c)∧¬R(c)  由⑪④合取引入，出现矛盾\n\n由⑤推出矛盾，故归谬假设不成立，结论∃x¬F(x)成立。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-03 谓词逻辑的自然推理系统"
+homework_id = "3965309"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965309/post"
+prompt = "使用自然推理系统构造如下推理的正确性证明。\n前提：\n∀x(P(x)∨Q(x))\n∀x(¬Q(x)∨S(x))\n∀x(R(x)→¬S(x))\n∃x¬P(x)\n结论：\n∃x¬R(x)"
+answer = "证明：\n① ∃x¬P(x)  前提引入\n② ¬P(c)  由①存在例示（ES）\n③ ∀x(P(x)∨Q(x))  前提引入\n④ P(c)∨Q(c)  由③全称例示（US）\n⑤ Q(c)  由②④析取三段论\n⑥ ∀x(¬Q(x)∨S(x))  前提引入\n⑦ ¬Q(c)∨S(c)  由⑥全称例示\n⑧ S(c)  由⑤⑦析取三段论\n⑨ ∀x(R(x)→¬S(x))  前提引入\n⑩ R(c)→¬S(c)  由⑨全称例示\n⑪ ¬R(c)  由⑧⑩拒取式\n⑫ ∃x¬R(x)  由⑪存在推广（EG）\n\n所以结论∃x¬R(x)成立。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "02-01 闭式的解释"
+homework_id = "3965308"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965308/post"
+prompt = "给定解释I如下：\n① 个体域：D={3,4}\n② D中特定函数f(x)为：\nf(3)=4\nf(4)=5\n③ D中特定谓词L(x,y)为：\nL(4,3)=L(5,3)=1\nL(4,4)=L(5,4)=0\n求谓词公式∀x∃yL(f(x),y)在解释I下的真值。（要求给出详细求解过程）"
+answer = "在解释I下，个体域D={3,4}，f(3)=4，f(4)=5。\n\n① 取x=3：f(3)=4，判断∃yL(4,y)。\n   在D中取y=3，L(4,3)=1，故∃yL(4,y)为真。\n② 取x=4：f(4)=5，判断∃yL(5,y)。\n   在D中取y=3，L(5,3)=1，故∃yL(5,y)为真。\n\nx取遍D中的个体3、4都使命题公式为真，所以∀x∃yL(f(x),y)在解释I下的真值为1。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "03-03 使用命题演算法证明集合间的相等关系"
+homework_id = "3965319"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965319/post"
+prompt = "对于任意集合A、B、C和D, 证明：\n(A∩B)×(C∩D)=(A×C)∩(B×D)"
+answer = "证明：\n对任意序偶〈x,y〉，\n〈x,y〉∈(A∩B)×(C∩D)\n⇔ (x∈A 且 x∈B) 且 (y∈C 且 y∈D)（交集、笛卡尔积定义）\n⇔ (x∈A 且 y∈C) 且 (x∈B 且 y∈D)（合取交换律、结合律）\n⇔ 〈x,y〉∈A×C 且 〈x,y〉∈B×D（笛卡尔积定义）\n⇔ 〈x,y〉∈(A×C)∩(B×D)（交集定义）\n\n所以 (A∩B)×(C∩D) = (A×C)∩(B×D)。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "03-04 使用命题演算法证明集合间的相等关系"
+homework_id = "3965318"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965318/post"
+prompt = "试证明：设A,B,C均是集合, 则集合的差以及笛卡尔乘积运算满足下列关系：\n(A−B)×C=(A×C)−(B×C)"
+answer = "证明：\n对任意序偶〈x,y〉，\n〈x,y〉∈(A−B)×C\n⇔ (x∈A 且 x∉B) 且 y∈C（差集、笛卡尔积定义）\n⇔ x∈A 且 y∈C 且 x∉B（交换律、结合律）\n⇔ (x∈A 且 y∈C) 且 x∉B\n⇔ (x∈A 且 y∈C) 且 非(x∈B 且 y∈C)（由 y∈C 知 x∉B 等价于 非(x∈B 且 y∈C)）\n⇔ 〈x,y〉∈A×C 且 〈x,y〉∉B×C（笛卡尔积定义）\n⇔ 〈x,y〉∈(A×C)−(B×C)（差集定义）\n\n所以 (A−B)×C = (A×C)−(B×C)。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "03-02 使用命题演算法证明集合间的相等关系"
+homework_id = "3965317"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965317/post"
+prompt = "明等式：\n(B∪C)×A=(B×A)∪(C×A)"
+answer = "证明：\n对任意序偶〈x,y〉，\n〈x,y〉∈(B∪C)×A\n⇔ x∈B∪C 且 y∈A（笛卡尔积定义）\n⇔ (x∈B 或 x∈C) 且 y∈A（并集定义）\n⇔ (x∈B 且 y∈A) 或 (x∈C 且 y∈A)（分配律）\n⇔ 〈x,y〉∈B×A 或 〈x,y〉∈C×A（笛卡尔积定义）\n⇔ 〈x,y〉∈(B×A)∪(C×A)（并集定义）\n\n所以 (B∪C)×A = (B×A)∪(C×A)。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "03-01 化简集合表达式"
+homework_id = "3965316"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965316/post"
+prompt = "(((A∪B)∩B)−(C∪B))∪(((A∪B)∩∼B)∪A)"
+answer = "化简：\n① (A∪B)∩B = B（吸收律）\n② B−(C∪B) = B∩~(C∪B) = B∩(~C∩~B) = (B∩~B)∩~C = ∅∩~C = ∅（德摩根律、结合律、矛盾律）\n③ (A∪B)∩~B = (A∩~B)∪(B∩~B) = (A∩~B)∪∅ = A∩~B（分配律、矛盾律、同一律）\n④ (A∩~B)∪A = A（吸收律）\n\n所以原式 = ∅∪A = A（同一律）。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "04-02 集合A关于其上的等价关系R的商集"
+homework_id = "3965323"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965323/post"
+prompt = "设集合A=\n1,2×\n1,2，R\\subseteq A\\times A，且有：R=\\{⟨⟨x,y⟩,⟨u,v⟩⟩∣⟨x,y⟩\\in A\\wedge ⟨u,v⟩\\in A\\wedge x＋v=y＋u)\\}证明R是A上的等价关系，并写出A关于R$$的商集。"
+answer = "证明：\nA={1,2}×{1,2}={〈1,1〉,〈1,2〉,〈2,1〉,〈2,2〉}，R 定义为〈〈x,y〉,〈u,v〉〉∈R 当且仅当 x+v=y+u，即 x−y=u−v。\n\n① 自反性：对任意〈x,y〉∈A，有 x−y=x−y，故〈〈x,y〉,〈x,y〉〉∈R。\n② 对称性：若〈〈x,y〉,〈u,v〉〉∈R，则 x−y=u−v，即 u−v=x−y，故〈〈u,v〉,〈x,y〉〉∈R。\n③ 传递性：若 x−y=u−v 且 u−v=s−t，则 x−y=s−t，故〈〈x,y〉,〈s,t〉〉∈R。\n所以 R 是 A 上的等价关系。\n\n按 x−y 的取值分类：\n〈1,1〉：1−1=0；〈1,2〉：1−2=−1；〈2,1〉：2−1=1；〈2,2〉：2−2=0。\n\n所以商集为\nA/R={ {〈1,1〉,〈2,2〉}, {〈1,2〉}, {〈2,1〉} }。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "04-04 偏序集的哈斯图与八大特殊元"
+homework_id = "3965322"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965322/post"
+prompt = "设集合A和B，A={a,b,c}，B是A的幂集B=ρ(A)，R是B上的包含关系即\nR={⟨x,y⟩∣x∈ρ(A)∧y∈ρ(A)∧x⊆y}\n(1) 画出偏序集⟨B,R⟩的哈斯图\n(2) B\n2\n\t​\n\n⊆B, B\n2\n\t​\n\n={{a},{c}} ，填写下列特殊元素。\n\n\t极大元\t极小元\t最大元\t最小元\t上界\t下界\t上确界\t下确界\nB\n2\n\t​"
+answer = "(1) 哈斯图（按包含关系分层）：\n最下层：∅\n第二层：{a}、{b}、{c}\n第三层：{a,b}、{a,c}、{b,c}\n最上层：{a,b,c}\n\n覆盖关系（连线）：∅ 连到 {a}、{b}、{c}；{a} 连到 {a,b}、{a,c}；{b} 连到 {a,b}、{b,c}；{c} 连到 {a,c}、{b,c}；{a,b}、{a,c}、{b,c} 都连到 {a,b,c}。\n\n(2) B2={{a},{c}} 的特殊元素：\n极大元：{a}、{c}\n极小元：{a}、{c}\n最大元：不存在\n最小元：不存在\n上界：{a,c}、{a,b,c}\n下界：∅\n上确界：{a,c}\n下确界：∅"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "04-03 等价关系与划分"
+homework_id = "3965321"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965321/post"
+prompt = "A={2,3,4}×{1,2,3,4}，A中关系R定义为：⟨x,y⟩R⟨u,v⟩当且仅当∣x−y∣=∣u−v∣\n1、证明R是等价关系；\n2、确定由R诱导的A的划分。"
+answer = "证明：\nA={2,3,4}×{1,2,3,4}，〈x,y〉R〈u,v〉当且仅当 |x−y|=|u−v|。\n\n① 自反性：|x−y|=|x−y|，故〈x,y〉R〈x,y〉。\n② 对称性：若 |x−y|=|u−v|，则 |u−v|=|x−y|，故〈u,v〉R〈x,y〉。\n③ 传递性：若 |x−y|=|u−v| 且 |u−v|=|s−t|，则 |x−y|=|s−t|，故〈x,y〉R〈s,t〉。\n所以 R 是等价关系。\n\n按 d=|x−y| 计算各元素：\nd=0：〈2,2〉、〈3,3〉、〈4,4〉\nd=1：〈2,1〉、〈2,3〉、〈3,2〉、〈3,4〉、〈4,3〉\nd=2：〈2,4〉、〈3,1〉、〈4,2〉\nd=3：〈4,1〉\n\n所以由 R 诱导的划分为\n{ {〈2,2〉,〈3,3〉,〈4,4〉}, {〈2,1〉,〈2,3〉,〈3,2〉,〈3,4〉,〈4,3〉}, {〈2,4〉,〈3,1〉,〈4,2〉}, {〈4,1〉} }。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "04-01 关系的复合运算对集合并有左分配律"
+homework_id = "3965320"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965320/post"
+prompt = "设A,B,C均是集合, R⊆A×B;S,T⊆B×C,证明：R∘(S∪T)=(R∘S)∪(R∘T)"
+answer = "证明：\n对任意序偶〈a,c〉（a∈A，c∈C），\n〈a,c〉∈R∘(S∪T)\n⇔ 存在 b∈B，使〈a,b〉∈R 且〈b,c〉∈S∪T（复合关系定义）\n⇔ 存在 b∈B，使〈a,b〉∈R 且（〈b,c〉∈S 或〈b,c〉∈T）（并集定义）\n⇔ 存在 b，使（〈a,b〉∈R 且〈b,c〉∈S）或（〈a,b〉∈R 且〈b,c〉∈T）（分配律）\n⇔（存在 b，使〈a,b〉∈R 且〈b,c〉∈S）或（存在 b，使〈a,b〉∈R 且〈b,c〉∈T）\n⇔〈a,c〉∈R∘S 或〈a,c〉∈R∘T（复合关系定义）\n⇔〈a,c〉∈(R∘S)∪(R∘T)（并集定义）\n\n所以 R∘(S∪T)=(R∘S)∪(R∘T)。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "05-03 集合间的等势关系"
+homework_id = "3965326"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965326/post"
+prompt = "设A,B,C,D是任意集合，∼表示集合基数相等，已知A∼B，C∼D，请证明A×C∼B×D。"
+answer = "证明：\n因为 A∼B，设 f：A→B 为双射；因为 C∼D，设 g：C→D 为双射。\n令 h：A×C→B×D，定义 h(〈a,c〉)=〈f(a),g(c)〉。\n\n先证单射：若 h(〈a1,c1〉)=h(〈a2,c2〉)，则 〈f(a1),g(c1)〉=〈f(a2),g(c2)〉，于是 f(a1)=f(a2)、g(c1)=g(c2)；由 f、g 都是单射，得 a1=a2、c1=c2，故 〈a1,c1〉=〈a2,c2〉。\n再证满射：任取 〈b,d〉∈B×D，f 满射给出 a∈A 使 f(a)=b，g 满射给出 c∈C 使 g(c)=d，于是 h(〈a,c〉)=〈b,d〉。\n所以 h 是 A×C 到 B×D 的双射，即 A×C∼B×D。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "05-02 集合间的等势关系"
+homework_id = "3965325"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965325/post"
+prompt = "证明: [0,1)与\\(\\frac{1}{4},\\frac{1}{2}\\]等势。 其中，\n\n[0,1)为实数左闭右开区间\n\\(\\frac{1}{4},\\frac{1}{2}\\]为实数左开右闭区间。"
+answer = "证明：\n构造分段映射 h：[0,1)→(1/4,1/2]：\nx=0 时取 h(0)=1/2；0<x<1 时取 h(x)=1/4+x/4。\n\n第一步，取值合法：x=0 时 h(0)=1/2∈(1/4,1/2]；0<x<1 时 1/4+h(x)<1/2，即 h(x)∈(1/4,1/2)⊆(1/4,1/2]。\n第二步，单射：两段的像集 {1/2} 与 (1/4,1/2) 互不相交；在 (0,1) 内 h 是一次函数，斜率 1/4 非零，故 h(x1)=h(x2) 推出 x1=x2。\n第三步，满射：任取 y∈(1/4,1/2]。若 y=1/2，取 x=0；若 1/4<y<1/2，取 x=4y−1，则 0<x<1 且 h(x)=1/4+(4y−1)/4=y。\n综上 h 是双射，故 [0,1) 与 (1/4,1/2] 等势。"
+image = ""
+max_attempts = 3
+
+[[subjective]]
+name = "05-01 集合间的等势关系"
+homework_id = "3965324"
+post_url = "https://www.educoder.net/classrooms/BEOHR9XQ/common_homework/3965324/post"
+prompt = "通过构造两个单射函数来证明[0,1)与(−1,1]等势，其中[0,1)为实数左闭右开区间，(−1,1]为实数左开右闭区间。"
+answer = "证明：\n① 先看 [0,1) 到 (−1,1] 的方向：取 f(x)=x。\n   由于 [0,1) 包含于 (−1,1]，f 定义良好；对任意 x1,x2，f(x1)=f(x2) 即 x1=x2，故 f 为单射。\n② 再看 (−1,1] 到 [0,1) 的方向：取 g(x)=(x+1)/2。\n   x∈(−1,1] 时 x+1∈(0,2]，于是 g(x)∈(0,1]⊆[0,1)，取值合法；且 g 是一次函数、斜率 1/2 非零，所以是单射。\n③ 两个方向各有单射，由康托尔-伯恩斯坦定理得 [0,1) 与 (−1,1] 等势。"
+image = ""
+max_attempts = 3

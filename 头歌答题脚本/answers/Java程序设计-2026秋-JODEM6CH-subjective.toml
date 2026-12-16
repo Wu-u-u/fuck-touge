@@ -1,0 +1,11 @@
+# 主观题作业答案与题目（纯文本，不使用 Markdown）
+version = 1
+
+[[subjective]]
+name = "面向对象程序设计R-实验报告"
+homework_id = "4155371"
+post_url = "https://www.educoder.net/classrooms/JODEM6CH/common_homework/4155371/post"
+prompt = "1.实验一～实验四的实验报告写在一个Word文档中，按照下发的“实验报告”模板填写；\n2.文件名为班级-姓名-学号，如：软件2301班-张三-2023056789\n3.以上传附件的形式提交，提交word文档；\n4.特别注意请勿抄袭，报告提交后，系统将完成查重工作，将根据情况计入成绩。\n4.注意提交截止日期。"
+answer = ""
+image = ""
+max_attempts = 3

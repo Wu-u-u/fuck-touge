@@ -1,0 +1,3269 @@
+# 头歌答题档案（课程自动生成）
+# 课程：面向对象程序设计（2026秋）（79aqwj3m）
+# 用 harvest 补章节骨架并采集答案；run 使用本文件。
+
+version = 1
+
+[[chapters]]
+name = "2023: 最大值（二）"
+homework_id = "4342278"
+
+[[chapters.levels]]
+name = "2023: 最大值（二）"
+answer = '''#include <iostream>
+#include <iomanip>
+using namespace std;
+int max(int a, int b, int c) {
+    int m = a;
+    if (b > m) m = b;
+    if (c > m) m = c;
+    return m;
+}
+double max(double a, double b, double c) {
+    double m = a;
+    if (b > m) m = b;
+    if (c > m) m = c;
+    return m;
+}
+int main() {
+    int flag;
+    cin >> flag;
+    if(flag == 0){
+         int a, b, c;
+         cin >> a >> b >> c;
+         cout << max(a, b, c) << endl;
+    }
+    if(flag == 1){
+         double a, b, c;
+         cin >> a >> b >> c;
+         cout << fixed << setprecision(3) << max(a, b, c) << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2067:数列分段"
+homework_id = "3956470"
+
+[[chapters.levels]]
+name = "2067:数列分段"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    int prev = -1, cnt = 0, x;
+    for (int i = 0; i < n; i++) {
+        cin >> x;
+        if (i == 0 || x != prev) cnt++;
+        prev = x;
+    }
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2194：辗转相除法"
+homework_id = "3956499"
+
+[[chapters.levels]]
+name = "2194：辗转相除法"
+answer = '''#include<iostream>
+using namespace std;
+int main() {
+    int x, y;
+    cin >> x >> y;
+    while (y != 0) { int t = x % y; x = y; y = t; }
+    cout << x << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2193：发散数问题"
+homework_id = "3956498"
+
+[[chapters.levels]]
+name = "2193：发散数问题"
+answer = '''#include <iostream>
+#include <cmath>
+using namespace std;
+bool sq(int v) { int r = (int)sqrt((double)v); return r * r == v; }
+int main() {
+    int n; cin >> n;
+    bool any = false;
+    for (int k = 0; k < n; k++) {
+        if (k + 100 >= 0 && sq(k + 100) && sq(k + 268)) { cout << k << endl; any = true; }
+    }
+    if (!any) cout << 0 << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2189：汇款收费问题"
+homework_id = "3956495"
+
+[[chapters.levels]]
+name = "2189：汇款收费问题"
+answer = '''#include <iostream>
+using namespace std;
+double shouFei(double money) {
+    double fee = money * 0.01;
+    if (fee > 50) fee = 50;
+    return fee;
+}
+int main() {
+    double money;
+    cin >> money;
+    cout << shouFei(money) << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2188：同构数问题"
+homework_id = "3956494"
+
+[[chapters.levels]]
+name = "2188：同构数问题"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    int cnt = 0;
+    for (int k = 1; k <= n; k++) {
+        int p = 1, t = k;
+        while (t > 0) { p *= 10; t /= 10; }
+        int sq = k * k;
+        if (sq > 0 && sq % p == k) cnt++;
+    }
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "1699:实心菱形"
+homework_id = "3956489"
+
+[[chapters.levels]]
+name = "1699:实心菱形"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    for (int i = 1; i <= n; i++) {
+        for (int s = 0; s < n - i; s++) cout << " ";
+        for (int j = 0; j < 2 * i - 1; j++) cout << "*";
+        cout << endl;
+    }
+    for (int i = n - 1; i >= 1; i--) {
+        for (int s = 0; s < n - i; s++) cout << " ";
+        for (int j = 0; j < 2 * i - 1; j++) cout << "*";
+        cout << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2110: 猴子吃桃"
+homework_id = "3956486"
+
+[[chapters.levels]]
+name = "2110: 猴子吃桃"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    long long p = 1;
+    for (int k = n - 1; k >= 1; k--) p = 2 * (p + k + 1);
+    cout << p << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2108: 数字梯形"
+homework_id = "3956484"
+
+[[chapters.levels]]
+name = "2108: 数字梯形"
+answer = '''#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+    int x, n; cin >> x >> n;
+    int T = 3 * n - 2;
+    int width = 2 * T;
+    for (int k = 1; k <= n; k++) {
+        int L = (x + k - 1) % 10;
+        int cnt = (k == 1) ? T : (k == n ? n : 0);
+        string line;
+        if (cnt > 0) {
+            line = string(2 * (k - 1), ' ');
+            int up = (cnt + 1) / 2;
+            for (int i = 0; i < cnt; i++) {
+                int v = (i < up) ? (L + i) % 10 : (L + cnt - 1 - i) % 10;
+                line += char('0' + v);
+                line += ' ';
+            }
+        } else {
+            int indent = 2 * (k - 1);
+            int right = width - 2 - 2 * (k - 1);
+            line = string(indent, ' ') + char('0' + L);
+            while ((int)line.size() < right) line += ' ';
+            line += char('0' + L);
+            line += ' ';
+        }
+        while ((int)line.size() < width) line += ' ';
+        cout << line << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2069: 阶乘末尾0"
+homework_id = "3956472"
+
+[[chapters.levels]]
+name = "2069: 阶乘末尾0"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    int cnt = 0;
+    while (n >= 5) { n /= 5; cnt += n; }
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2105: 数字正方形"
+homework_id = "3956482"
+
+[[chapters.levels]]
+name = "2105: 数字正方形"
+answer = '''#include <cstdio>
+#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    for (int i = 0; i < n; i++) {
+        for (int j = 1; j <= n; j++) printf("%4d", i * n + j);
+        printf("\n");
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2104: 打印空心正方形"
+homework_id = "3956481"
+
+[[chapters.levels]]
+name = "2104: 打印空心正方形"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            if (i == 0 || i == n - 1 || j == 0 || j == n - 1) cout << '*';
+            else cout << ' ';
+        }
+        cout << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2100:哈密顿距离"
+homework_id = "3956477"
+
+[[chapters.levels]]
+name = "2100:哈密顿距离"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    long long m, n;
+    cin >> m >> n;
+    long long v = m ^ n;
+    int cnt = 0;
+    while (v) { cnt += v & 1; v >>= 1; }
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2073: 出现最多数"
+homework_id = "3956476"
+
+[[chapters.levels]]
+name = "2073: 出现最多数"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    int cnt[10001] = {0};
+    for (int i = 0; i < n; i++) { int v; cin >> v; cnt[v]++; }
+    int best = -1, bestCnt = -1;
+    for (int v = 1; v <= 10000; v++) {
+        if (cnt[v] > bestCnt) { bestCnt = cnt[v]; best = v; }
+    }
+    cout << best << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2072: 整数1个数"
+homework_id = "3956475"
+
+[[chapters.levels]]
+name = "2072: 整数1个数"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    int cnt = 0;
+    unsigned int v = (unsigned int)n;
+    while (v) { cnt += v & 1; v >>= 1; }
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2070: 整数数对"
+homework_id = "3956473"
+
+[[chapters.levels]]
+name = "2070: 整数数对"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    bool has[10002] = {false};
+    for (int i = 0; i < n; i++) { int v; cin >> v; has[v] = true; }
+    int cnt = 0;
+    for (int v = 0; v <= 10000; v++) if (has[v] && has[v + 1]) cnt++;
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2202：素数平方和"
+homework_id = "4342284"
+
+[[chapters.levels]]
+name = "2202：素数平方和"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    long long sum = 0;
+    int i = 2;
+    while (i <= n) {
+        bool prime = true;
+        for (int d = 2; d * d <= i; d++) if (i % d == 0) { prime = false; break; }
+        if (prime) sum += i;
+        i++;
+    }
+    cout << sum << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2197：士兵排队问题"
+homework_id = "4342283"
+
+[[chapters.levels]]
+name = "2197：士兵排队问题"
+answer = '''#include <iostream>
+using namespace std;
+int myArmy() {
+    for (int x = 1; x <= 1000; x++) {
+        if (x % 3 == 2 && x % 5 == 1 && x % 7 == 0) return x;
+    }
+    return -1;
+}
+int main() {
+    int mode; cin >> mode;
+    int x = myArmy();
+    if (mode == 1) cout << x << endl;
+    else cout << x / 7 << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2195：幂计算问题"
+homework_id = "4342282"
+
+[[chapters.levels]]
+name = "2195：幂计算问题"
+answer = '''#include <iostream>
+#include <cmath>
+using namespace std;
+double myfun(int x, int n) {
+    double r = 1;
+    int t = n < 0 ? -n : n;
+    for (int i = 0; i < t; i++) r *= x;
+    if (n < 0) r = 1 / r;
+    return r;
+}
+int main() {
+    int x, n;
+    cin >> x >> n;
+    cout << myfun(x, n) << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2128: 楼梯的走法"
+homework_id = "4342281"
+
+[[chapters.levels]]
+name = "2128: 楼梯的走法"
+answer = '''#include <iostream>
+using namespace std;
+long long f(int n) {
+    if (n == 1) return 1;
+    if (n == 2) return 2;
+    return f(n - 1) + f(n - 2);
+}
+int main() {
+    int n; cin >> n;
+    cout << f(n) << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2122: 最大素数"
+homework_id = "4342280"
+
+[[chapters.levels]]
+name = "2122: 最大素数"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    for (int v = n; v >= 2; v--) {
+        bool prime = true;
+        for (int d = 2; d * d <= v; d++) if (v % d == 0) { prime = false; break; }
+        if (prime) { cout << v << endl; return 0; }
+    }
+    cout << -1 << endl;
+    return 0;
+}
+'''
+
+
+[[chapters]]
+name = "2074: 出现超一半数"
+homework_id = "4342279"
+
+[[chapters.levels]]
+name = "2074: 出现超一半数"
+answer = '''#include <iostream>
+#include <time.h>
+#include <cstdlib>
+using namespace std;
+int find(int a[], int size) {
+    int cand = 0, cnt = 0;
+    for (int i = 0; i < size; i++) {
+        if (cnt == 0) { cand = a[i]; cnt = 1; }
+        else if (a[i] == cand) cnt++;
+        else cnt--;
+    }
+    return cand;
+}
+int array[100000000];
+int main() {
+    srand((unsigned)time(0));
+    int n;
+    int res;
+    cin >> n >> res;
+    for (int i = 0; i < 2*n + 10; i ++) {
+        if (i < n + 10) array[i] = res;
+        else array[i] = rand() % 10000;
+    }
+    cout << find(array, 2*n + 10) << endl;
+}
+'''
+
+[[chapters]]
+name = "2021: 循环右移"
+homework_id = "4342277"
+
+[[chapters.levels]]
+name = "2021: 循环右移"
+answer = '''#include <iostream>
+using namespace std;
+void shiftRight(int &a, int &b, int &c) {
+    int t = c;
+    c = b;
+    b = a;
+    a = t;
+}
+int main() {
+    int a, b, c;
+    cin >> a >> b >> c;
+    shiftRight(a, b, c);
+    cout << a << " " << b << " " << c << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2019: 快速幂"
+homework_id = "4342276"
+
+[[chapters.levels]]
+name = "2019: 快速幂"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    long long a, n;
+    cin >> a >> n;
+    long long r = 1;
+    a %= 10007;
+    while (n > 0) {
+        if (n & 1) r = r * a % 10007;
+        a = a * a % 10007;
+        n >>= 1;
+    }
+    cout << r << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2017: 最小公倍数"
+homework_id = "4342275"
+
+[[chapters.levels]]
+name = "2017: 最小公倍数"
+answer = '''#include <iostream>
+using namespace std;
+long long gcd(long long a, long long b) { return b == 0 ? a : gcd(b, a % b); }
+int main() {
+    int n;
+    cin >> n;
+    long long l = 1;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        l = l / gcd(l, x) * x;
+    }
+    cout << l << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2012: 三角形的形状"
+homework_id = "4342274"
+
+[[chapters.levels]]
+name = "2012: 三角形的形状"
+answer = '''#include <iostream>
+using namespace std;
+int checkTriangle(int a, int b, int c) {
+    int t;
+    if (a > b) { t = a; a = b; b = t; }
+    if (b > c) { t = b; b = c; c = t; }
+    if (a > b) { t = a; a = b; b = t; }
+    if (a + b <= c) return 0;
+    int l = a * a + b * b;
+    int r = c * c;
+    if (l == r) return 2;
+    if (l > r) return 1;
+    return 3;
+}
+int main() {
+    int a, b, c;
+    cin >> a >> b >> c;
+    cout << checkTriangle(a, b, c) << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2010: 汉明权重"
+homework_id = "4342273"
+
+[[chapters.levels]]
+name = "2010: 汉明权重"
+answer = '''#include <iostream>
+using namespace std;
+int hammingWeight(int n) {
+    int c = 0;
+    while (n) { c += n & 1; n >>= 1; }
+    return c;
+}
+int main(){
+    int n;
+    cin >> n;
+    cout << hammingWeight(n) << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "1702: 丑数"
+homework_id = "4342272"
+
+[[chapters.levels]]
+name = "1702: 丑数"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    long long n;
+    while (cin >> n) {
+        if (n == 1) { cout << "False" << endl; continue; }
+        long long t = n;
+        while (t % 2 == 0) t /= 2;
+        while (t % 3 == 0) t /= 3;
+        while (t % 5 == 0) t /= 5;
+        cout << (t == 1 ? "True" : "False") << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "1700: 直角三角形"
+homework_id = "4342271"
+
+[[chapters.levels]]
+name = "1700: 直角三角形"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    long long a, b, c;
+    while (cin >> a >> b >> c) {
+        long long x = a, y = b, z = c, t;
+        if (x > y) { t = x; x = y; y = t; }
+        if (y > z) { t = y; y = z; z = t; }
+        if (x > y) { t = x; x = y; y = t; }
+        cout << ((x * x + y * y == z * z) ? "True" : "False") << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2117: 正整数分解"
+homework_id = "4342270"
+
+[[chapters.levels]]
+name = "2117: 正整数分解"
+answer = '''#include <iostream>
+using namespace std;
+int main() {
+    int n;
+    cin >> n;
+    int dp[200] = {0};
+    dp[0] = 1;
+    for (int i = 2; i <= n; i++) {
+        int best = 0;
+        for (int j = 1; j < i; j++) {
+            int a = j * dp[i - j];
+            if (a > best) best = a;
+            int b = j * (i - j);
+            if (b > best) best = b;
+        }
+        dp[i] = best;
+    }
+    cout << dp[n] << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2115: Pow函数"
+homework_id = "4342269"
+
+[[chapters.levels]]
+name = "2115: Pow函数"
+answer = '''#include <iostream>
+#include <cstdio>
+using namespace std;
+double mypow(double x, int n) {
+    double r = 1;
+    int k = n < 0 ? -n : n;
+    for (int i = 0; i < k; i++) r *= x;
+    if (n < 0) r = 1 / r;
+    return r;
+}
+int main() {
+    double x;
+    int n;
+    cin >> x >> n;
+    printf("%.10f\n", mypow(x, n));
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "实验1 类与对象"
+homework_id = "3964992"
+
+[[chapters.levels]]
+name = "矩形类"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+// 矩形类的定义
+class Rectangle
+{
+private:
+	double height; // 矩形的高
+	double width;  // 矩形的宽
+
+public:
+	// 矩形的构造函数
+	Rectangle(double h, double w)
+	{
+		/********* Begin *********/
+height = h;
+		width = w;
+		/*********  End  *********/
+	}
+
+	// 计算并返回当前矩形的周长
+	double getPerimeter()
+	{
+		/********* Begin *********/
+return 2 * (height + width);
+		/*********  End  *********/
+	}
+
+	// 计算并返回当前矩形的面积
+	double getArea()
+	{
+		/********* Begin *********/
+return height * width;
+		/*********  End  *********/
+	}
+};
+
+int main()
+{
+	double h, w;
+	cin >> h >> w;
+	Rectangle r(h, w);
+	cout << "矩形周长是：" << fixed << setprecision(2) << r.getPerimeter() << endl;
+	cout << "矩形面积是：" << fixed << setprecision(2) << r.getArea() << endl;
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "线性拟合类"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+// 线性拟合类的声明
+class LinearFit
+{
+private:
+	double k; // 斜率
+	double b; // 截距
+
+public:
+	// 初始化参数函数
+	void init(double X[], double Y[], int n);
+	// 计算函数
+	double calc(double x);
+};
+
+// 线性拟合类的具体成员函数定义
+void LinearFit::init(double X[], double Y[], int n)
+{
+	/********* Begin *********/
+double sx = 0, sy = 0, sxy = 0, sxx = 0;
+	for (int i = 0; i < n; i++) { sx += X[i]; sy += Y[i]; sxy += X[i]*Y[i]; sxx += X[i]*X[i]; }
+	double den = n * sxx - sx * sx;
+	if (den == 0) { k = 0; b = sy / n; }
+	else { k = (n * sxy - sx * sy) / den; b = (sy - k * sx) / n; }
+		/*********  End  *********/
+}
+
+double LinearFit::calc(double x)
+{
+	/********* Begin *********/
+return k * x + b;
+		/*********  End  *********/
+}
+
+int main()
+{
+	int count; // 输入的坐标个数
+	cin >> count;
+	double *X = new double[count];	// X坐标集合
+	double *Y = new double[count];	// Y坐标集合
+	for (int i = 0; i < count; i++) // 输入X坐标
+		cin >> X[i];
+	for (int i = 0; i < count; i++) // 输入Y坐标
+		cin >> Y[i];
+
+	LinearFit linearFit;
+	linearFit.init(X, Y, count);
+
+	double test; // 测试点的X坐标
+	cin >> test;
+	cout << fixed << setprecision(2) << linearFit.calc(test) << endl;
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "二次函数类"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+using namespace std;
+
+// 二次函数类的声明
+class Quadratic
+{
+private:
+	double a, b, c; //  系数
+
+public:
+	// 构造函数，初始化三个系数
+	Quadratic(double a, double b, double c);
+	// 计算函数，求对应二次函数在点x处的值
+	double calc(double x);
+	// 求二次方程形式的根函数，返回值为0表示无实根，为1表示有1个实根，为2表示有2个实根
+	// 有实根时，根存储于引用参数r1和r2中
+	int roots(double &r1, double &r2);
+};
+
+// 二次函数类的具体成员函数定义
+Quadratic::Quadratic(double a, double b, double c)
+{
+	/********* Begin *********/
+this->a = a; this->b = b; this->c = c;
+		/*********  End  *********/
+}
+
+double Quadratic::calc(double x)
+{
+	/********* Begin *********/
+return a * x * x + b * x + c;
+		/*********  End  *********/
+}
+
+int Quadratic::roots(double &r1, double &r2)
+{
+	/********* Begin *********/
+double d = b * b - 4 * a * c;
+	if (d < 0) return 0;
+	if (d == 0) { r1 = r2 = -b / (2 * a); return 1; }
+	double s = sqrt(d);
+	r1 = (-b + s) / (2 * a);
+	r2 = (-b - s) / (2 * a);
+	if (r1 < r2) { double t = r1; r1 = r2; r2 = t; }
+	return 2;
+		/*********  End  *********/
+}
+
+int main()
+{
+	double a, b, c, test;
+	cin >> a >> b >> c >> test; // 输入a, b, c, 和测试数据test
+	Quadratic q = Quadratic(a, b, c);
+	cout << fixed << setprecision(2) << q.calc(test) << endl;
+
+	double root1, root2;
+	int result = q.roots(root1, root2); // 计算二次方程的根
+	if (result == 1)
+		cout << fixed << setprecision(2) << root1 << endl;
+	else if (result == 2)
+		cout << fixed << setprecision(2) << root1 << " " << root2 << endl;
+	else
+		cout << "No real roots" << endl;
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "多项式类"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <iomanip>
+#include <cmath>
+#include <cstring>
+using namespace std;
+
+// 多项式类的声明
+class Polynomial
+{
+private:
+	int *coefficients; // 系数数组
+	int size;		   // 总共项数
+
+public:
+	// 构造函数，初始化系数
+	Polynomial(int coeffs[], int n);
+	// 析构函数
+	~Polynomial();
+	// 计算函数，求对应多项式函数在点x处的值
+	double calc(double x);
+	// 返回多项式的字符串表示形式，例如系数分别为2, -1, 0, 1时，该方法返回字符串"2x^3-x^2+1
+	// 返回的字符串形式结果保存在参数expr中
+	void print(char *expr);
+};
+
+// 多项式类的具体成员函数定义
+Polynomial::Polynomial(int coeffs[], int n)
+{
+	/********* Begin *********/
+size = n;
+	coefficients = new int[n];
+	for (int i = 0; i < n; i++) coefficients[i] = coeffs[i];
+		/*********  End  *********/
+}
+
+Polynomial::~Polynomial()
+{
+	/********* Begin *********/
+delete[] coefficients;
+		/*********  End  *********/
+}
+
+double Polynomial::calc(double x)
+{
+	/********* Begin *********/
+double r = 0;
+	for (int i = 0; i < size; i++) r = r * x + coefficients[i];
+	return r;
+		/*********  End  *********/
+}
+
+void Polynomial::print(char *expr)
+{
+	/********* Begin *********/
+char *p = expr;
+	bool first = true;
+	for (int i = 0; i < size; i++) {
+		int c = coefficients[i];
+		int e = size - 1 - i;
+		if (c == 0) continue;
+		if (c > 0) { if (!first) *p++ = '+'; }
+		else { *p++ = '-'; }
+		int ac = c < 0 ? -c : c;
+		if (ac != 1 || e == 0) { p += sprintf(p, "%d", ac); }
+		if (e > 0) { *p++ = 'x'; if (e > 1) p += sprintf(p, "^%d", e); }
+		first = false;
+	}
+	if (first) { *p++ = '0'; }
+	*p = 0;
+		/*********  End  *********/
+}
+
+int main()
+{
+	int n;
+	cin >> n;
+	int *coeffs = new int[n];
+	for (int i = 0; i < n; i++)
+		cin >> coeffs[i];
+	Polynomial p = Polynomial(coeffs, n); // 创建一个多项式对象
+	delete[] coeffs;
+
+	double test;
+	cin >> test;
+	cout << fixed << setprecision(2) << p.calc(test) << endl; // 计算并输出多项式在测试点test处的值
+
+	char expr[100];
+	p.print(expr); // 输出多项式的字符串表示形式
+	cout << expr << endl;
+	return 0;
+}'''
+
+[[chapters]]
+name = "实验2 运算符重载"
+homework_id = "3964993"
+
+[[chapters.levels]]
+name = "结绳计数类"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+using namespace std;
+
+// 结绳计数类的声明
+class Rope
+{
+private:
+	int n;
+
+public:
+	// 构造函数
+	Rope(int n);
+	// 返回当前计数值的函数
+	int count() const;
+	// 加法运算符重载函数，实现基于结绳计数的加法功能
+	Rope operator+(const Rope &r) const;
+};
+
+// 结绳计数类的具体成员函数定义
+Rope::Rope(int n)
+{
+	/********* Begin *********/
+this->n = n;
+	/*********  End  *********/
+}
+
+int Rope::count() const
+{
+	/********* Begin *********/
+return n;
+	/*********  End  *********/
+}
+
+Rope Rope::operator+(const Rope &r) const
+{
+	/********* Begin *********/
+return Rope(n + r.n + 1);
+	/*********  End  *********/
+}
+
+int main()
+{
+	int n, m;
+	cin >> n >> m;
+	Rope r1(n);
+	Rope r2(m);
+	Rope r3 = r1 + r2;
+	cout << r3.count() << endl;
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "三维向量类一"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+// 三维向量类的声明
+class Vector3D
+{
+	static const double epsilon; // 声明静态成员属性
+
+private:
+	double x, y, z; // 三个系数
+
+public:
+	// 构造函数，初始化系数
+	Vector3D(double x, double y, double z)
+	{
+		/********* Begin *********/
+this->x = x; this->y = y; this->z = z;
+	/*********  End  *********/
+	}
+	// 重载输出三维向量的字符串形式，每个系数保留小数点后两位精度，
+	// 例如系数分别为1, 2, 3时，os输出字符串"<1.00, 2.00, 3.00>"
+	friend ostream &operator<<(ostream &os, const Vector3D &v)
+	{
+		/********* Begin *********/
+os << "<" << fixed << setprecision(2) << v.x << ", " << v.y << ", " << v.z << ">";
+		return os;
+	/*********  End  *********/
+	}
+};
+
+const double Vector3D::epsilon = 1e-6;
+
+int main()
+{
+	double a, b, c;
+	cin >> a >> b >> c;
+	Vector3D v(a, b, c); // 创建一个三维向量对象
+	cout << v << endl;
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "三维向量类二"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+// 三维向量类的声明
+class Vector3D
+{
+	static const double epsilon; // 声明静态成员属性
+
+private:
+	double x, y, z; // 三个系数
+
+public:
+	// 构造函数，初始化系数
+	Vector3D(double x, double y, double z)
+	{
+		this->x = x;
+		this->y = y;
+		this->z = z;
+	}
+	// 重载输出三维向量的字符串表示形式，例如系数分别为1, 2, 3时，os输出字符串"<1.00, 2.00, 3.00>"
+	friend ostream &operator<<(ostream &os, const Vector3D &v)
+	{
+		os << "<" << fixed << setprecision(2) << v.x
+		   << ", " << v.y << ", " << v.z << ">";
+		return os;
+	}
+	// 重载加法运算符，返回两个三维向量的和
+	Vector3D operator+(const Vector3D &v) const;
+	// 重载减法运算符，返回两个三维向量的差
+	Vector3D operator-(const Vector3D &v) const;
+	// 重载相等判断运算符，返回两个三维向量的相等判断结果
+	bool operator==(const Vector3D &v) const;
+	// 重载乘法运算符，返回两个三维向量的乘积
+	double &operator[](const int index);
+};
+
+const double Vector3D::epsilon = 1e-6;
+
+// 三维向量类的具体重载运算符函数定义
+Vector3D Vector3D::operator+(const Vector3D &v) const
+{
+	/********* Begin *********/
+return Vector3D(x + v.x, y + v.y, z + v.z);
+	/*********  End  *********/
+}
+
+Vector3D Vector3D::operator-(const Vector3D &v) const
+{
+	/********* Begin *********/
+return Vector3D(x - v.x, y - v.y, z - v.z);
+	/*********  End  *********/
+}
+
+bool Vector3D::operator==(const Vector3D &v) const
+{
+	/********* Begin *********/
+return (x - v.x < epsilon && v.x - x < epsilon) &&
+		       (y - v.y < epsilon && v.y - y < epsilon) &&
+		       (z - v.z < epsilon && v.z - z < epsilon);
+	/*********  End  *********/
+}
+
+double &Vector3D::operator[](const int index)
+{
+	/********* Begin *********/
+if (index == 0) return x;
+	if (index == 1) return y;
+	return z;
+	/*********  End  *********/
+}
+
+int main()
+{
+	double a, b, c;
+	cin >> a >> b >> c;
+	Vector3D v1(a, b, c); // 创建一个三维向量对象
+
+	cin >> a >> b >> c;
+	Vector3D v2(a, b, c); // 创建一个三维向量对象
+
+	cout << v1 << " + " << v2 << " = " << (v1 + v2) << endl;
+	cout << v1 << " - " << v2 << " = " << (v1 - v2) << endl;
+
+	cin >> a >> b >> c;
+	Vector3D v3(a, b, c); // 创建一个三维向量对象
+	Vector3D v4 = v1 + v3;
+	cout << "是否相等：" << (v1 == v4 ? "是" : "否") << endl; // 输出是否相等
+
+	cout << fixed << setprecision(2) << v1[0] << endl; // 输出第一个系数
+
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "多项式类—运算符重载"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 多项式类的声明
+class Polynomial
+{
+private:
+	int *coefficients; // 系数
+	int size;		   // 总共项数，小于100
+
+public:
+	// 构造函数，初始化系数
+	Polynomial(int coeffs[], int n)
+	{
+		this->coefficients = new int[n];
+		for (int i = 0; i < n; i++)
+			this->coefficients[i] = coeffs[i];
+		this->size = n;
+	}
+	// 析构函数
+	~Polynomial()
+	{
+		delete[] this->coefficients;
+	}
+	// 重载加法运算符，返回两个多项式的和
+	Polynomial operator+(const Polynomial &p) const;
+	// 重载减法运算符，返回两个多项式的差
+	Polynomial operator-(const Polynomial &p) const;
+	// 重载输出多项式的字符串表示形式，例如系数分别为2, -1, 0, 1时，os输出字符串"2x^3-x^2+1"
+	friend ostream &operator<<(ostream &os, const Polynomial &p);
+};
+
+// 多项式类的具体重载运算符函数定义
+Polynomial Polynomial::operator+(const Polynomial &p) const
+{
+	/********* Begin *********/
+int n = size > p.size ? size : p.size;
+	int *c = new int[n];
+	for (int i = 0; i < n; i++) {
+		int a = (i >= n - size) ? coefficients[i - (n - size)] : 0;
+		int b = (i >= n - p.size) ? p.coefficients[i - (n - p.size)] : 0;
+		c[i] = a + b;
+	}
+	Polynomial r(c, n);
+	delete[] c;
+	return r;
+	/*********  End  *********/
+}
+
+Polynomial Polynomial::operator-(const Polynomial &p) const
+{
+	/********* Begin *********/
+int n = size > p.size ? size : p.size;
+	int *c = new int[n];
+	for (int i = 0; i < n; i++) {
+		int a = (i >= n - size) ? coefficients[i - (n - size)] : 0;
+		int b = (i >= n - p.size) ? p.coefficients[i - (n - p.size)] : 0;
+		c[i] = a - b;
+	}
+	Polynomial r(c, n);
+	delete[] c;
+	return r;
+	/*********  End  *********/
+}
+
+ostream &operator<<(ostream &os, const Polynomial &p)
+{
+	/********* Begin *********/
+bool first = true;
+	for (int i = 0; i < p.size; i++) {
+		int c = p.coefficients[i];
+		int e = p.size - 1 - i;
+		if (c == 0) continue;
+		if (c > 0) { if (!first) os << "+"; }
+		else os << "-";
+		int ac = c < 0 ? -c : c;
+		if (ac != 1 || e == 0) os << ac;
+		if (e > 0) { os << "x"; if (e > 1) os << "^" << e; }
+		first = false;
+	}
+	if (first) os << "0";
+	return os;
+	/*********  End  *********/
+}
+
+int main()
+{
+	int n1, n2;
+	cin >> n1;
+	int coeffs1[100] = {0};
+	for (int i = 0; i < n1; i++)
+		cin >> coeffs1[i];
+	Polynomial p1 = Polynomial(coeffs1, n1); // 创建一个多项式对象
+
+	cin >> n2;
+	int coeffs2[100] = {0};
+	for (int i = 0; i < n2; i++)
+		cin >> coeffs2[i];
+	Polynomial p2 = Polynomial(coeffs2, n2); // 创建一个多项式对象
+
+	cout << "相加结果：" << p1 + p2 << endl;
+	cout << "相减结果：" << p1 - p2 << endl;
+
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "方阵类"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 方阵类的声明
+class SquareMatrix
+{
+private:
+	int **data; // 方阵包含的具体数据
+	int size;	// 方阵规模，小于100
+
+public:
+	// 构造函数，初始化数据
+	SquareMatrix(int *initData[], int n)
+	{
+		this->size = n;
+		this->data = new int *[n];
+		for (int i = 0; i < n; i++)
+		{
+			this->data[i] = new int[n];
+			for (int j = 0; j < n; j++)
+				this->data[i][j] = initData[i][j];
+		}
+	}
+	// 析构函数，释放对应动态分配的内存
+	~SquareMatrix()
+	{
+		for (int i = 0; i < this->size; i++)
+			delete[] this->data[i];
+		delete[] this->data;
+	}
+	// 重载加法运算符，返回两个方阵的和
+	SquareMatrix operator+(const SquareMatrix &m) const;
+	// 重载减法运算符，返回两个方阵的差
+	SquareMatrix operator-(const SquareMatrix &m) const;
+	// 重载乘法运算符，返回两个方阵的乘积
+	SquareMatrix operator*(const SquareMatrix &m) const;
+	// 重载输出方阵的字符串表示形式
+	friend ostream &operator<<(ostream &os, const SquareMatrix &m);
+};
+
+// 方阵类的具体重载运算符函数定义
+SquareMatrix SquareMatrix::operator+(const SquareMatrix &m) const
+{
+	/********* Begin *********/
+int **d = new int*[size];
+	for (int i = 0; i < size; i++) {
+		d[i] = new int[size];
+		for (int j = 0; j < size; j++)
+			d[i][j] = data[i][j] + m.data[i][j];
+	}
+	SquareMatrix r(d, size);
+	for (int i = 0; i < size; i++) delete[] d[i];
+	delete[] d;
+	return r;
+	/*********  End  *********/
+}
+
+SquareMatrix SquareMatrix::operator-(const SquareMatrix &m) const
+{
+	/********* Begin *********/
+int **d = new int*[size];
+	for (int i = 0; i < size; i++) {
+		d[i] = new int[size];
+		for (int j = 0; j < size; j++)
+			d[i][j] = data[i][j] - m.data[i][j];
+	}
+	SquareMatrix r(d, size);
+	for (int i = 0; i < size; i++) delete[] d[i];
+	delete[] d;
+	return r;
+	/*********  End  *********/
+}
+
+SquareMatrix SquareMatrix::operator*(const SquareMatrix &m) const
+{
+	/********* Begin *********/
+int **d = new int*[size];
+	for (int i = 0; i < size; i++) {
+		d[i] = new int[size];
+		for (int j = 0; j < size; j++) {
+			int s = 0;
+			for (int k = 0; k < size; k++) s += data[i][k] * m.data[k][j];
+			d[i][j] = s;
+		}
+	}
+	SquareMatrix r(d, size);
+	for (int i = 0; i < size; i++) delete[] d[i];
+	delete[] d;
+	return r;
+	/*********  End  *********/
+}
+
+ostream &operator<<(ostream &os, const SquareMatrix &m)
+{
+	/********* Begin *********/
+for (int i = 0; i < m.size; i++) {
+		if (i == 0) os << "[";
+		else os << " ";
+		for (int j = 0; j < m.size; j++) {
+			if (j) os << ", ";
+			os << m.data[i][j];
+		}
+		if (i == m.size - 1) os << "]";
+		else os << "\n";
+	}
+	return os;
+	/*********  End  *********/
+}
+
+int main()
+{
+	int size = 0;
+	cin >> size;
+	int *data[100] = {0};
+	for (int i = 0; i < size; i++)
+	{
+		data[i] = new int[size];
+		for (int j = 0; j < size; j++)
+			cin >> data[i][j];
+	}
+	SquareMatrix m1 = SquareMatrix(data, size); // 创建一个方阵对象
+
+	for (int i = 0; i < size; i++)
+	{
+		data[i] = new int[size];
+		for (int j = 0; j < size; j++)
+			cin >> data[i][j];
+	}
+	SquareMatrix m2 = SquareMatrix(data, size); // 创建一个方阵对象
+	for (int i = 0; i < size; i++)
+		delete[] data[i];
+
+	cout << "相加结果：\n"
+		 << m1 + m2 << endl;
+	cout << "相减结果：\n"
+		 << m1 - m2 << endl;
+	cout << "相乘结果：\n"
+		 << m1 * m2 << endl;
+	return 0;
+}'''
+
+[[chapters]]
+name = "实验3 继承与多态"
+homework_id = "3964994"
+
+[[chapters.levels]]
+name = "初识继承"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 动物类
+class Animal
+{
+protected:
+	char name[20];
+
+public:
+	// 构造函数，初始化系数
+	Animal(const char *name)
+	{
+		strcpy(this->name, name);
+	}
+	~Animal() {}
+	void breath()
+	{
+		cout << name << "可以呼吸" << endl;
+	}
+	void forage()
+	{
+		cout << name << "可以觅食" << endl;
+	}
+};
+
+// 狗类，继承自Animal类
+class Dog : public Animal
+{
+public:
+	/********* Begin *********/
+Dog(const char *name) : Animal(name) {}
+	void run() { cout << name << "可以奔跑" << endl; }
+	/*********  End  *********/
+};
+
+// 鱼类，继承自Animal类
+class Fish : public Animal
+{
+public:
+	/********* Begin *********/
+Fish(const char *name) : Animal(name) {}
+	void swim() { cout << name << "可以游动" << endl; }
+	/*********  End  *********/
+};
+
+int main()
+{
+	char name[20];
+	cin >> name;
+	Dog dog(name);
+	dog.breath();
+	dog.forage();
+	dog.run();
+
+	cin >> name;
+	Fish fish(name);
+	fish.breath();
+	fish.forage();
+	fish.swim();
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "不同员工工资"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 全职员工类
+class Employee
+{
+
+protected:
+	char name[20];
+	int workHours;
+
+public:
+	// 构造函数，初始化参数
+	Employee(const char *name, int hours)
+	{
+		strcpy(this->name, name);
+		this->workHours = hours;
+	}
+	~Employee() {}
+    
+	char *getName()
+	{
+		return this->name;
+	}
+	// 计算工资函数
+	int getWage()
+	{
+		/********* Begin *********/
+return workHours * 20;
+	/*********  End  *********/
+	}
+};
+
+// 兼职员工类
+class PartTimeEmployee : public Employee
+{
+public:
+	/********* Begin *********/
+PartTimeEmployee(const char *name, int hours) : Employee(name, hours) {}
+	int getWage() {
+		if (workHours > 8) return workHours * 20;
+		return workHours * 12;
+	}
+	/*********  End  *********/
+};
+
+int main()
+{
+	char name[20];
+	int hours;
+
+	cin >> name >> hours;
+	Employee employee1(name, hours);
+	cout << employee1.getName() << "的工资是：" << employee1.getWage() << endl;
+
+	cin >> name >> hours;
+	PartTimeEmployee employee2(name, hours);
+	cout << employee2.getName() << "的工资是：" << employee2.getWage() << endl;
+
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "多重继承"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 汽车类
+class Car
+{
+protected:
+	char maker[20];
+	char model[20];
+
+public:
+	// 构造函数，初始化参数
+	Car(const char *maker, const char *model)
+	{
+		strcpy(this->maker, maker);
+		strcpy(this->model, model);
+	}
+	~Car() {}
+	// 显示基本信息函数
+	void showInfo()
+	{
+		cout << this->maker << "-" << this->model;
+	}
+	// 显示驱动方式
+	void drive()
+	{
+		this->showInfo();
+		cout << "可以驱动" << endl;
+	}
+};
+
+// 燃油汽车类
+class FuelCar : public Car
+{
+public:
+	/********* Begin *********/
+FuelCar(const char *maker, const char *model) : Car(maker, model) {}
+	void drive() { showInfo(); cout << "可以用燃油驱动" << endl; }
+	/*********  End  *********/
+};
+
+// 电动汽车类
+class ElectricCar : public Car
+{
+public:
+	/********* Begin *********/
+ElectricCar(const char *maker, const char *model) : Car(maker, model) {}
+	void drive() { showInfo(); cout << "可以用电能驱动" << endl; }
+	/*********  End  *********/
+};
+
+// 混动汽车类
+class HybridCar : public FuelCar, public ElectricCar
+{
+public:
+	/********* Begin *********/
+HybridCar(const char *maker, const char *model)
+		: FuelCar(maker, model), ElectricCar(maker, model) {}
+	void drive() { FuelCar::showInfo(); cout << "既可以用燃油驱动，也可以用电能驱动" << endl; }
+	/*********  End  *********/
+};
+
+int main()
+{
+	char maker[20], model[20];
+	cin >> maker >> model;
+	HybridCar car = HybridCar(maker, model);
+
+	car.FuelCar::drive();
+	car.ElectricCar::drive();
+	car.drive();
+
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "不同类型的汽车"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 汽车类
+class Car
+{
+protected:
+	char maker[20]; // 制造商
+	char model[20]; // 型号
+	int year;		// 生产年份
+	int fuelTank;	// 油箱容量
+
+public:
+	// 构造函数，初始化参数
+	Car(const char *maker, const char *model, const int year)
+	{
+		strcpy(this->maker, maker);
+		strcpy(this->model, model);
+		this->year = year;
+	}
+	~Car() {}
+	// 显示基本信息函数
+	void showInfo()
+	{
+		cout << this->maker << "-" << this->model << " made in " << this->year << ". ";
+	}
+	// 设置油箱容量函数
+	void setFuelTank(const int fuelTank)
+	{
+		/********* Begin *********/
+this->fuelTank = fuelTank;
+	/*********  End  *********/
+	}
+	// 显示驱动信息函数
+	void showDriveInfo()
+	{
+		/********* Begin *********/
+showInfo();
+		cout << "Its fuel tank is " << fuelTank << "L." << endl;
+	/*********  End  *********/
+	}
+};
+
+// 电池类
+class Battery
+{
+private:
+	int batterySize; // 电池容量
+
+public:
+	// 构造函数定义
+	Battery(const int batterySize)
+	{
+		this->batterySize = batterySize;
+	}
+
+	// 计算最大行驶里程函数
+	int getMaxMileage()
+	{
+		/********* Begin *********/
+return batterySize * 7;
+	/*********  End  *********/
+	}
+};
+
+// 电动汽车类
+class ElectricCar : public Car
+{
+private:
+	Battery *battery; // 电池成员属性
+
+public:
+	/********* Begin *********/
+ElectricCar(const char *maker, const char *model, const int year, const int batterySize)
+		: Car(maker, model, year) { battery = new Battery(batterySize); }
+	~ElectricCar() { delete battery; }
+	void setFuelTank(const int fuelTank) { cout << "Electric car doesn't need a fuel tank." << endl; }
+	void showDriveInfo() {
+		showInfo();
+		cout << "It has a battery with a maxinum mileage of " << battery->getMaxMileage() << " miles." << endl;
+	}
+	/*********  End  *********/
+};
+
+int main()
+{
+	char maker[20], model[20];
+	int year, fuelTank;
+	cin >> maker >> model >> year >> fuelTank;
+	Car car = Car(maker, model, year); // 创建一个普通汽车对象
+	car.setFuelTank(fuelTank);
+	car.showDriveInfo();
+
+	int batterySize;
+	cin >> maker >> model >> year >> batterySize;
+	ElectricCar eCar = ElectricCar(maker, model, year, batterySize); // 创建一个电动车对象
+	eCar.setFuelTank(fuelTank);
+	eCar.showDriveInfo();
+
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "各种不同的线"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+using namespace std;
+
+// 根据系数和阶数，获取系数字符串
+void get_coeff_str(int coeff, int order, char *str)
+{
+	str[0] = '\0';
+	if (coeff != 0)
+	{
+		if (order == 0)
+		{
+			sprintf(str, "%d", coeff);
+			return;
+		}
+
+		char tmp[20];
+		if (coeff == 1)
+			strcat(str, "x");
+		else if (coeff == 1)
+			strcat(str, "-x");
+		else
+		{
+			sprintf(tmp, "%dx", coeff);
+			strcat(str, tmp);
+		}
+
+		if (order > 1)
+		{
+			sprintf(tmp, "^%d", order);
+			strcat(str, tmp);
+		}
+	}
+}
+
+// 直线类
+class Line
+{
+protected:
+	int c0, c1;		// 直线系数
+	char expr[200]; // 直线表达式
+
+public:
+	// 构造函数，初始化参数
+	Line(int c0, int c1)
+	{
+		this->c0 = c0;
+		this->c1 = c1;
+		this->expr[0] = '\0';
+	}
+	// 计算取值函数
+	double calc(double x)
+	{
+		return this->c0 + this->c1 * x;
+	}
+	// 获取直线表达式的字符串函数
+	char *to_string()
+	{
+		char tmp[200];
+		get_coeff_str(this->c0, 0, tmp);
+		strcat(this->expr, tmp);
+		if (strlen(expr) > 0 && this->c1 > 0)
+			strcat(this->expr, "+");
+		get_coeff_str(this->c1, 1, tmp);
+		strcat(this->expr, tmp);
+		return this->expr;
+	}
+};
+
+// 抛物线类，继承于直线类
+class Parabola : public Line
+{
+protected:
+	int c2; // 新增系数
+
+public:
+	/********* Begin *********/
+Parabola(int c0, int c1, int c2) : Line(c0, c1) { this->c2 = c2; }
+	double calc(double x) { return c0 + c1 * x + c2 * x * x; }
+	char *to_string() {
+		char tmp[200];
+		expr[0] = '\0';
+		get_coeff_str(c0, 0, tmp); strcat(expr, tmp);
+		if (strlen(expr) > 0 && c1 > 0) strcat(expr, "+");
+		get_coeff_str(c1, 1, tmp); strcat(expr, tmp);
+		if (strlen(expr) > 0 && c2 > 0) strcat(expr, "+");
+		get_coeff_str(c2, 2, tmp); strcat(expr, tmp);
+		return expr;
+	}
+	/*********  End  *********/
+};
+
+// 回归式抛物线类，继承于抛物线类
+class Cubic : public Parabola
+{
+protected:
+	int c3; // 新增系数
+
+public:
+	/********* Begin *********/
+Cubic(int c0, int c1, int c2, int c3) : Parabola(c0, c1, c2) { this->c3 = c3; }
+	double calc(double x) { return c0 + c1 * x + c2 * x * x + c3 * x * x * x; }
+	char *to_string() {
+		char tmp[200];
+		expr[0] = '\0';
+		get_coeff_str(c0, 0, tmp); strcat(expr, tmp);
+		if (strlen(expr) > 0 && c1 > 0) strcat(expr, "+");
+		get_coeff_str(c1, 1, tmp); strcat(expr, tmp);
+		if (strlen(expr) > 0 && c2 > 0) strcat(expr, "+");
+		get_coeff_str(c2, 2, tmp); strcat(expr, tmp);
+		if (strlen(expr) > 0 && c3 > 0) strcat(expr, "+");
+		get_coeff_str(c3, 3, tmp); strcat(expr, tmp);
+		return expr;
+	}
+	/*********  End  *********/
+};
+
+int main()
+{
+	int v[9];
+	for (int i = 0; i < 9; i++)
+		cin >> v[i];
+	double x;
+	cin >> x;
+
+	Line line = Line(v[0], v[1]);
+	cout << line.calc(x) << endl;
+	cout << line.to_string() << endl;
+
+	Parabola parabola = Parabola(v[2], v[3], v[4]);
+	cout << parabola.calc(x) << endl;
+	cout << parabola.to_string() << endl;
+
+	Cubic cubic = Cubic(v[5], v[6], v[7], v[8]);
+	cout << cubic.calc(x) << endl;
+	cout << cubic.to_string() << endl;
+	return 0;
+}'''
+
+[[chapters.levels]]
+name = "简单工厂模式"
+answer = '''/*------------------------------------------------------
+注意：仅在标有"Begin"和"End"的注释行之间补充填写代码，
+	  请勿改动任何已有内容。
+------------------------------------------------------*/
+#include <iostream>
+#include <cstring>
+#include <cmath>
+#include <iomanip>
+#include <memory>
+using namespace std;
+
+// 形状类
+class Shape
+{
+protected:
+	double a, h;
+
+public:
+	// 构造函数
+	Shape(double a, double h)
+	{
+		this->a = a;
+		this->h = h;
+	}
+	// 计算周长函数，需要子类重写实现
+	virtual double perimeter() = 0;
+	// 计算面积函数，需要子类重写实现
+	virtual double area() = 0;
+	// 绘制函数，需要子类重写实现
+	virtual void draw() = 0;
+	// 虚析构函数，确保正确释放内存
+	virtual ~Shape() {}
+};
+
+// 圆类
+class Circle : public Shape
+{
+public:
+	/********* Begin *********/
+Circle(double a, double h) : Shape(a, h) {}
+	double perimeter() { return 2 * 3.14 * a; }
+	double area() { return 3.14 * a * a; }
+	void draw() { cout << "绘制圆" << endl; }
+	/*********  End  *********/
+};
+
+// 长方形类
+class Rectangle : public Shape
+{
+public:
+	/********* Begin *********/
+Rectangle(double a, double h) : Shape(a, h) {}
+	double perimeter() { return 2 * (a + h); }
+	double area() { return a * h; }
+	void draw() { cout << "绘制长方形" << endl; }
+	/*********  End  *********/
+};
+
+// 直角三角形类
+class RightTriangle : public Shape
+{
+public:
+	/********* Begin *********/
+RightTriangle(double a, double h) : Shape(a, h) {}
+	double perimeter() { return a + h + sqrt(a * a + h * h); }
+	double area() { return a * h / 2; }
+	void draw() { cout << "绘制直角三角形" << endl; }
+	/*********  End  *********/
+};
+
+class ShapeFactory
+{
+public:
+	// 工厂方法，使用智能指针管理内存资源
+	static unique_ptr<Shape> createShape(const char *type, double a, double h)
+	{
+		/********* Begin *********/
+if (strcmp(type, "Circle") == 0) return unique_ptr<Shape>(new Circle(a, 0));
+		if (strcmp(type, "Rectangle") == 0) return unique_ptr<Shape>(new Rectangle(a, h));
+		if (strcmp(type, "RightTriangle") == 0) return unique_ptr<Shape>(new RightTriangle(a, h));
+		return nullptr;
+	/*********  End  *********/
+	}
+};
+
+void testShape(unique_ptr<Shape> &shape)
+{
+	if (shape != nullptr)
+	{
+		shape->draw();
+		cout << "周长: " << shape->perimeter() << endl;
+		cout << "面积: " << shape->area() << endl;
+		// delete shape;
+	}
+}
+int main()
+{
+	double v[5];
+	for (int i = 0; i < 5; i++)
+		cin >> v[i];
+	// 示例：使用工厂创建形状对象
+	auto shape = ShapeFactory::createShape("Circle", v[0], 0); // 创建圆
+	testShape(shape);
+
+	shape = ShapeFactory::createShape("Rectangle", v[1], v[2]); // 创建长方形
+	testShape(shape);
+
+	shape = ShapeFactory::createShape("RightTriangle", v[3], v[4]); // 创建直角三角形
+	testShape(shape);
+	return 0;
+}'''
+
+[[chapters]]
+name = "实验4 泛型编程（模板与 STL）"
+homework_id = "3964991"
+
+[[chapters.levels]]
+name = "初识模板函数"
+answer = '''#include <iostream>
+using namespace std;
+
+template <typename T, int n>
+int getIndex(T a[], T x){
+    /******* begin ******/
+for (int i = 0; i < n; i++) if (a[i] == x) return i;
+/******* end ******/
+    return -1; 
+}
+
+void output(){
+    
+    char ac[] = {'x', 'u', 'v', 'x'};
+    int  ai[] = {35, 12, 26, 11, 38};
+    bool ab[] = {0, 1, 0, 0};
+    
+    int id; 
+    cin >>id;
+    
+    switch (id){
+    case 0:
+        char c;
+        cin >>c;
+        cout << getIndex<char,4>(ac, c)<<endl;
+        break;
+    case 1:
+        int i;
+        cin >> i;
+        cout << getIndex<int, 5>(ai, i) <<endl;
+        break;
+    case 2:
+       bool b;
+       cin >> b;
+       cout << getIndex<bool, 4>(ab, b) <<endl;
+       break;
+    default:
+        cout << -1<<endl;
+        break;
+   }
+
+}
+
+int main(int argc, char** argv){
+    output();   
+   return 0; 
+}'''
+
+[[chapters.levels]]
+name = "模板化 output() 函数"
+answer = '''#include <iostream>
+using namespace std;
+
+#define N 10
+
+template <typename T, int n>
+int getIndex(T a[], T x){
+    for(int i=0; i<n; i++)
+        if (a[i] == x) return i;
+    return -1; 
+}
+
+template <typename T, int n=N>
+void output(){
+        T aT[N];
+        for(int i=0; i<n; i++)
+           cin >>aT[i];
+        T x;
+        cin >> x;
+     /***** begin ***/
+cout << getIndex<T, N>(aT, x) << endl;
+/****  end *****/   
+}
+
+int main(int argc, char** argv){
+    output<int>();
+   return 0; 
+}'''
+
+[[chapters.levels]]
+name = "模板化 Stack 类"
+answer = '''#include <iostream>
+using namespace std;
+
+
+/******  header begin *****/
+template <typename T>
+class Stack {
+public:
+	Stack();
+	Stack(unsigned int);
+	Stack(const Stack&);
+	~Stack();
+	bool pop();
+	bool push(T);
+	T readTop() const;
+	bool isEmpty() const;
+private:
+	T * data;
+	unsigned int top;
+	unsigned int size;
+	static unsigned int objNum;
+	static unsigned int defSize;
+};
+/****** header end *******/
+
+template<typename T>
+unsigned int Stack<T>::objNum = 0;
+
+template<typename T>
+unsigned int Stack<T>::defSize = 20;
+
+/****** body begin ******/
+template<typename T>
+Stack<T>::Stack() { size = defSize; data = new T[size]; top = 0; objNum++; }
+
+template<typename T>
+Stack<T>::Stack(unsigned int n) { size = n; data = new T[size]; top = 0; objNum++; }
+
+template<typename T>
+Stack<T>::Stack(const Stack& s) {
+	size = s.size; top = s.top; data = new T[size];
+	for (unsigned int i = 0; i < top; i++) data[i] = s.data[i];
+	objNum++;
+}
+
+template<typename T>
+Stack<T>::~Stack() { delete[] data; objNum--; }
+
+template<typename T>
+bool Stack<T>::push(T v) {
+	if (top >= size) {
+		T *nd = new T[size * 2];
+		for (unsigned int i = 0; i < top; i++) nd[i] = data[i];
+		delete[] data; data = nd; size *= 2;
+	}
+	data[top++] = v;
+	return true;
+}
+
+template<typename T>
+bool Stack<T>::pop() { if (top == 0) return false; top--; return true; }
+
+template<typename T>
+T Stack<T>::readTop() const { return data[top - 1]; }
+
+template<typename T>
+bool Stack<T>::isEmpty() const { return top == 0; }
+/****** body end *******/
+
+int main(int argc, char** argv){
+    Stack<int> s;
+    for(int i=0; i<5; i++){
+        int n;
+        cin >> n;
+        s.push(n);
+    }
+    for(int i=0; i<5; i++){
+         cout<<s.readTop()<<endl;
+        s.pop();
+    }
+   return 0; 
+}'''
+
+[[chapters.levels]]
+name = "模板化 DynArray 类"
+answer = '''#include <iostream>
+using namespace  std;
+
+template <typename T>
+class DynArray {
+
+public:
+	DynArray();
+	virtual ~DynArray();
+
+protected:
+	struct ArrayEle
+	{
+	  T val;
+	  ArrayEle * next;
+	};
+
+private:
+	ArrayEle* m_head;
+	ArrayEle* m_tail;
+	ArrayEle* position(int) const;
+
+public:
+	int count() const;
+	void add(const T &);
+	void insert(int, const T &);
+	void remove(int);
+	void clear();
+	T& operator[](int);
+    T  operator[](int) const;
+};
+
+/******** begin **********/
+template <typename T>
+DynArray<T>::DynArray() { m_head = 0; m_tail = 0; }
+
+template <typename T>
+DynArray<T>::~DynArray() { clear(); }
+
+template <typename T>
+typename DynArray<T>::ArrayEle * DynArray<T>::position(int i) const {
+	ArrayEle *p = m_head;
+	for (int k = 0; p != 0 && k < i; k++) p = p->next;
+	return p;
+}
+
+template <typename T>
+int DynArray<T>::count() const {
+	int c = 0;
+	for (ArrayEle *p = m_head; p != 0; p = p->next) c++;
+	return c;
+}
+
+template <typename T>
+void DynArray<T>::add(const T &v) {
+	ArrayEle *e = new ArrayEle;
+	e->val = v; e->next = 0;
+	if (m_head == 0) { m_head = m_tail = e; }
+	else { m_tail->next = e; m_tail = e; }
+}
+
+template <typename T>
+void DynArray<T>::insert(int i, const T &v) {
+	if (i <= 0) {
+		ArrayEle *e = new ArrayEle; e->val = v; e->next = m_head;
+		m_head = e; if (m_tail == 0) m_tail = e;
+		return;
+	}
+	ArrayEle *pre = position(i - 1);
+	if (pre == 0) { add(v); return; }
+	ArrayEle *e = new ArrayEle; e->val = v; e->next = pre->next;
+	pre->next = e;
+	if (e->next == 0) m_tail = e;
+}
+
+template <typename T>
+void DynArray<T>::remove(int i) {
+	if (m_head == 0) return;
+	if (i <= 0) {
+		ArrayEle *p = m_head; m_head = m_head->next;
+		if (m_head == 0) m_tail = 0;
+		delete p; return;
+	}
+	ArrayEle *pre = position(i - 1);
+	if (pre == 0 || pre->next == 0) return;
+	ArrayEle *p = pre->next; pre->next = p->next;
+	if (pre->next == 0) m_tail = pre;
+	delete p;
+}
+
+template <typename T>
+void DynArray<T>::clear() {
+	ArrayEle *p = m_head;
+	while (p != 0) { ArrayEle *n = p->next; delete p; p = n; }
+	m_head = m_tail = 0;
+}
+
+template <typename T>
+T & DynArray<T>::operator[](int i) { return position(i)->val; }
+
+template <typename T>
+T DynArray<T>::operator[](int i) const { return position(i)->val; }
+/********  end  **********/
+
+template <typename T>
+ostream & operator<<(ostream & os, const DynArray<T> & arr){
+  int n = arr.count();
+  os << "[";
+  for (int i = 0; i < n; i++) {
+    if (i) os << ";";
+    os << arr[i];
+  }
+  os << "]";
+  return os;
+}
+
+int main(int argc, char** argv){
+    int v;
+    DynArray<int> da;
+    for(int i=0; i<6; i++){
+        cin >> v;
+        da.add(v);
+    }
+    cin >> v;
+    da.insert(2,v);
+    da.remove(3);
+    cout <<da<<endl;
+    return 0;
+}
+'''
+
+[[chapters.levels]]
+name = "模板的特化与偏特化"
+answer = '''#include <iostream>
+using namespace std;
+
+template<typename T>
+class Spec{
+private:
+    T value;
+public:
+    Spec(const T &);
+    ~Spec();
+public:
+    bool operator==(const Spec&) const;
+};
+
+template<typename T>
+Spec<T>::Spec(const T & t){
+    this->value = t;
+}
+
+template<typename T>
+Spec<T>::~Spec(){
+
+}
+
+template<typename T>
+bool Spec<T>::operator== (const Spec& s) const {
+    return this->value == s.value;
+}
+
+#include<string.h>
+
+template<>
+class Spec<char*>{
+private:
+    char* value;
+public:  
+    Spec(char *);
+    ~Spec();
+public:
+    bool operator==(const Spec<char*>&);
+};
+
+/**********begin ********/
+Spec<char*>::Spec(char *t) { value = t; }
+Spec<char*>::~Spec() {}
+bool Spec<char*>::operator==(const Spec<char*> &s) { return strcmp(value, s.value) == 0; }
+/********** end ********/
+
+#define LEN 10
+
+int main(int argc, char** argv) {
+    int u, v;
+    cin >> u; cin>>v;
+    Spec<int> spec1(u);
+    Spec<int> spec2(v);
+    char s[LEN]; char t[LEN];
+    cin >> s; cin>>t;
+    Spec<char*> s1(s);
+    Spec<char*>s2(t);
+    cout << (spec1 == spec2)<<endl;
+    cout <<(s1==s2)<<endl;
+    return 0;
+}
+'''
+
+[[chapters.levels]]
+name = "STL 中的容器与迭代器"
+answer = '''  #include <iostream>
+  #include <map>
+   #include <set>
+   using namespace std;
+
+   template <typename T>
+   set<pair<T,T>> sym_closure(const set<pair<T, T>> & s){
+    /****************** begin *******************/
+set<pair<T,T>> r = s;
+	for (auto p : s) r.insert(make_pair(p.second, p.first));
+	return r;
+/****************** end  *******************/
+   }
+  
+   template<typename T>
+   void output(const set<pair<int, int>> & s){
+        for(auto p: s){
+            cout <<"("<<p.first<<","<<p.second<<")"<<endl;
+        }
+   }
+
+    int main(int argc, char** argv){
+         int n;
+        set<pair<int, int>> r;
+        for(cin>>n; n; n--){
+            int u, v;
+            cin >> u >> v;
+            r.insert(make_pair(u,v));
+        }
+        auto sr = sym_closure(r);
+        output<pair<int,int>>(sr);
+        return 0;
+    }'''
+
+[[chapters.levels]]
+name = "STL 算法与函数对象"
+answer = '''#include<iostream>
+#include <vector>
+#include<algorithm>
+
+using namespace std;
+
+template <typename T>
+class Comparator {
+/**************begin***********/
+public:
+	bool operator()(T a, T b) const { return (a < 0 ? -a : a) > (b < 0 ? -b : b); }
+/**************end***********/
+};
+
+
+int main(int argc, char** argv){
+    vector<double> vd;
+    int n; // number of elements of vd;
+    for(cin >> n; n; n--){
+        double d;
+        cin >> d;
+        vd.push_back(d);
+    } 
+    /**************begin***********/
+sort(vd.begin(), vd.end(), Comparator<double>());
+/**************end***********/
+    for(double d: vd)
+        cout << d << endl;
+    return 0;
+
+}'''
+
+[[chapters]]
+name = "2046: 之字形转换"
+homework_id = "3956540"
+
+[[chapters.levels]]
+name = "2046: 之字形转换"
+answer = '''#include <iostream>
+#include <vector>
+using namespace std; 
+class Solution {
+public:    
+string convert(string s, int numRows) 
+{
+        if (numRows <= 1) return s;
+        vector<string> rows(numRows);
+        int r = 0, step = 1;
+        for (char c : s) {
+            rows[r] += c;
+            if (r == 0) step = 1;
+            else if (r == numRows - 1) step = -1;
+            r += step;
+        }
+        string out;
+        for (auto &row : rows) out += row;
+        return out;
+}
+}; 
+int main()
+{
+        Solution s;
+		 string str; 
+        int n; 
+        getline(cin,str); 
+        cin>>n; 
+        cout<<s.convert(str,n);
+        return 0;
+} 
+'''
+
+[[chapters]]
+name = "2047: 字符串转换为整数"
+homework_id = "3956541"
+
+[[chapters.levels]]
+name = "2047: 字符串转换为整数"
+answer = '''#include <iostream>
+#include <climits>
+using namespace std;
+class Solution {
+public:
+    int myAtoi(string str) {
+        long long r = 0;
+        int i = 0, n = str.size(), sign = 1;
+        while (i < n && str[i] == ' ') i++;
+        if (i < n && (str[i] == '+' || str[i] == '-')) { if (str[i] == '-') sign = -1; i++; }
+        while (i < n && str[i] >= '0' && str[i] <= '9') {
+            r = r * 10 + (str[i] - '0');
+            if (sign * r > INT_MAX) return INT_MAX;
+            if (sign * r < INT_MIN) return INT_MIN;
+            i++;
+        }
+        return (int)(sign * r);
+    }
+}; 
+int main(){
+        Solution s;
+        string str; 
+        getline(cin, str); 
+        cout<<s.myAtoi(str);
+        return 0;
+} 
+'''
+
+[[chapters]]
+name = "2049: 合法的括号"
+homework_id = "3956543"
+
+[[chapters.levels]]
+name = "2049: 合法的括号"
+answer = '''#include <iostream>
+#include <stack>
+using namespace std; 
+class Solution {
+public:
+     bool isValid(string s) {
+        stack<char> st;
+        for (char c : s) {
+            if (c == '(' || c == '{' || c == '[') st.push(c);
+            else {
+                if (st.empty()) return false;
+                char t = st.top();
+                if ((c == ')' && t != '(') || (c == '}' && t != '{') || (c == ']' && t != '[')) return false;
+                st.pop();
+            }
+        }
+        return st.empty();
+    }
+}; 
+int main(){
+    Solution s;
+    string str;
+    getline(cin, str);
+    bool res = s.isValid(str);
+    cout<<res;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2052: 求第k个排列数"
+homework_id = "3956545"
+
+[[chapters.levels]]
+name = "2052: 求第k个排列数"
+answer = '''#include <iostream>
+#include <vector>
+using namespace std;
+ class Solution {
+public:
+    string getPermutation(int n, int k) {
+        vector<int> nums;
+        int fact[12];
+        fact[0] = 1;
+        for (int i = 1; i <= n; i++) fact[i] = fact[i-1] * i;
+        for (int i = 1; i <= n; i++) nums.push_back(i);
+        k--;
+        string out;
+        for (int i = n; i >= 1; i--) {
+            int idx = k / fact[i-1];
+            k -= idx * fact[i-1];
+            out += char('0' + nums[idx]);
+            nums.erase(nums.begin() + idx);
+        }
+        return out;
+    }
+};
+int main(){
+        Solution s;
+        int n,k; 
+        cin>>n>>k; 
+        string str=s.getPermutation(n, k);
+        cout<<str;
+        return 0;
+}  
+'''
+
+[[chapters]]
+name = "1706: 一元二次方程求解"
+homework_id = "3956549"
+
+[[chapters.levels]]
+name = "1706: 一元二次方程求解"
+answer = '''#include <iostream>
+#include <cmath>
+#include <cstdio>
+using namespace std;
+class Equation{
+private:
+	int _a, _b, _c;
+public:
+	Equation(int a, int b, int c){
+		_a = a; _b = b; _c = c;
+	}
+    void solve(){
+		if (_a == 0) {
+			if (_b == 0) {
+				if (_c == 0) printf("5\n");
+				else printf("4\n");
+			} else {
+				printf("6\n%.2f\n", (double)(-_c) / _b);
+			}
+			return;
+		}
+		double d = (double)_b * _b - 4.0 * _a * _c;
+		if (d > 0) {
+			double r1 = (-_b - sqrt(d)) / (2.0 * _a);
+			double r2 = (-_b + sqrt(d)) / (2.0 * _a);
+			if (r1 > r2) { double t = r1; r1 = r2; r2 = t; }
+			printf("1\n%.2f %.2f\n", r1, r2);
+		} else if (d == 0) {
+			printf("2\n%.2f\n", -_b / (2.0 * _a));
+		} else {
+			printf("3\n");
+		}
+	}
+};
+int main(){
+    int a, b, c;
+	cin >> a >> b >> c;
+    Equation tmp(a, b, c);
+    tmp.solve();
+}
+'''
+
+[[chapters]]
+name = "2267: 移位密码-解密"
+homework_id = "3956551"
+
+[[chapters.levels]]
+name = "2267: 移位密码-解密"
+answer = '''#include <iostream>
+using namespace std;
+class PassWord {
+private:
+    int k;
+public:
+    PassWord(int k) { this->k = k % 26; }
+    char convert(const char c) {
+        return char((c - 'A' - k + 26) % 26 + 'A');
+    }
+};
+int main() {
+    int k, n;
+    cin >> k >> n;
+    PassWord p(k);
+    for (int i = 0; i < n; i++) { char c; cin >> c; cout << p.convert(c); }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2269: 乘法密码-解密"
+homework_id = "3956553"
+
+[[chapters.levels]]
+name = "2269: 乘法密码-解密"
+answer = '''#include <iostream>
+using namespace std;
+class PassWord {
+private:
+    int k;
+public:
+    PassWord(int k) { this->k = ((k % 26) + 26) % 26; }
+    char convert(const char c) {
+        int inv = -1;
+        for (int i = 0; i < 26; i++) if ((k * i) % 26 == 1) { inv = i; break; }
+        if (inv < 0) return '0';
+        return char(((c - 'A') * inv) % 26 + 'A');
+    }
+};
+int main() {
+    int k, n;
+    cin >> k >> n;
+    PassWord p(k);
+    for (int i = 0; i < n; i++) { char c; cin >> c; cout << p.convert(c); }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2270: 仿射密码"
+homework_id = "3956554"
+
+[[chapters.levels]]
+name = "2270: 仿射密码"
+answer = '''#include <iostream>
+using namespace std;
+class PassWord {
+private:
+    int k1, k2;
+public:
+    PassWord(int k1, int k2) { this->k1 = ((k1 % 26) + 26) % 26; this->k2 = ((k2 % 26) + 26) % 26; }
+    char convert(const char c) {
+        int inv = -1;
+        for (int i = 0; i < 26; i++) if ((k1 * i) % 26 == 1) { inv = i; break; }
+        if (inv < 0) return '0';
+        int m = ((c - 'A' - k2) % 26 + 26) % 26;
+        return char((m * inv) % 26 + 'A');
+    }
+};
+int main() {
+    int a, b, n;
+    cin >> a >> b >> n;
+    PassWord p(a, b);
+    for (int i = 0; i < n; i++) { char c; cin >> c; cout << p.convert(c); }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2273: 坐标变换"
+homework_id = "3956557"
+
+[[chapters.levels]]
+name = "2273: 坐标变换"
+answer = '''#include <iostream>
+#include <cmath>
+#include <cstdio>
+using namespace std;
+class Point {
+public:
+    double x, y;
+    Point (double x, double y) { this->x = x; this->y = y; }
+    Point trans(double angle) {
+        double c = cos(angle), s = sin(angle);
+        return Point(x * c - y * s, -x * s + y * c);
+    }
+};
+int main() {
+    int n;
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        double x, y, a;
+        cin >> x >> y >> a;
+        Point p(x, y);
+        Point q = p.trans(a);
+        printf("%.2f %.2f\n", q.x, q.y);
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2279: 矩形交面积"
+homework_id = "3956563"
+
+[[chapters.levels]]
+name = "2279: 矩形交面积"
+answer = '''#include <iostream>
+#include <algorithm>
+#include <cstdio>
+using namespace std;
+class Point {
+public:
+    double x, y;
+    Point(double x = 0, double y = 0) { this->x = x; this->y = y; }
+};
+
+class Rectangle {
+private:
+    Point a, b;
+public:
+    Rectangle(Point &p1, Point &p2) { a = p1; b = p2; }
+    double inter_area(Rectangle &r) {
+        double x1 = max(min(a.x, b.x), min(r.a.x, r.b.x));
+        double x2 = min(max(a.x, b.x), max(r.a.x, r.b.x));
+        double y1 = max(min(a.y, b.y), min(r.a.y, r.b.y));
+        double y2 = min(max(a.y, b.y), max(r.a.y, r.b.y));
+        if (x2 <= x1 || y2 <= y1) return 0.0;
+        return (x2 - x1) * (y2 - y1);
+    }
+};
+int main() {
+    int n;
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        double x1, y1, x2, y2, x3, y3, x4, y4;
+        cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3 >> x4 >> y4;
+        Point p1(x1, y1), p2(x2, y2), p3(x3, y3), p4(x4, y4);
+        Rectangle r1(p1, p2), r2(p3, p4);
+        printf("%.2f", r1.inter_area(r2));
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2056: 字符串相乘"
+homework_id = "3956569"
+
+[[chapters.levels]]
+name = "2056: 字符串相乘"
+answer = '''#include <iostream>
+#include <vector>
+using namespace std; 
+class Solution 
+{
+	public:     
+	string multiply(string num1, string num2) 
+    {        
+		if (num1 == "0" || num2 == "0") return "0";
+		int n1 = num1.size(), n2 = num2.size();
+		vector<int> res(n1 + n2, 0);
+		for (int i = n1 - 1; i >= 0; i--) {
+			for (int j = n2 - 1; j >= 0; j--) {
+				int mul = (num1[i] - '0') * (num2[j] - '0');
+				int p1 = i + j, p2 = i + j + 1;
+				int sum = mul + res[p2];
+				res[p2] = sum % 10;
+				res[p1] += sum / 10;
+			}
+		}
+		string out;
+		for (int v : res) if (!(out.empty() && v == 0)) out += char('0' + v);
+		return out.empty() ? "0" : out;
+	}
+}; 
+int main()
+{        
+	Solution s;  
+ 	string num1,num2; 
+	cin>>num1>>num2; 
+	string res=s.multiply(num1, num2); 
+	cout<<res;        
+	return 0;
+} 
+'''
+
+[[chapters]]
+name = "1707:“鱼额宝”"
+homework_id = "3956566"
+
+[[chapters.levels]]
+name = "1707:“鱼额宝”"
+answer = '''#include <iostream>
+using namespace std;
+ 
+class Yuebao
+{
+static double profitRate;
+double balance;
+public:
+    static void setProfitRate(double rate);
+    Yuebao(double b) { balance = b; }
+    void addProfit();
+    void deposit(double amount);
+    void withdraw(double amount);
+    double getBalance();
+};
+double Yuebao::profitRate = 0;
+void Yuebao::setProfitRate(double rate) { profitRate = rate; }
+void Yuebao::addProfit() { balance += balance * profitRate; }
+void Yuebao::deposit(double amount) { balance += amount; }
+void Yuebao::withdraw(double amount) { balance -= amount; }
+double Yuebao::getBalance() { return balance; }
+ 
+int main()
+{
+    int n;
+    while(cin >> n)
+    {
+        double profitRate;
+        cin >> profitRate;
+        Yuebao::setProfitRate(profitRate);
+        Yuebao y(0);
+        int operation;
+        double amount;
+        for (int i = 0; i < n; ++i)
+        {
+            y.addProfit();
+            cin >> operation >> amount;
+            if (operation == 0)
+                y.deposit(amount);
+            else
+                y.withdraw(amount);
+        }
+        cout << y.getBalance() << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2262：输出日期时间-友元类"
+homework_id = "3956574"
+
+[[chapters.levels]]
+name = "2262：输出日期时间-友元类"
+answer = '''#include <iostream>
+using namespace std;
+class Date;
+class Time
+{
+private:
+    int hour;
+    int minute;
+    int second;
+public:
+    Time(int hh,int mm,int ss):hour(hh),minute(mm),second(ss) {}
+    void display(Date&);
+};
+
+class Date
+{
+private:
+    int year, month, day;
+public:
+    Date(int y, int m, int d) : year(y), month(m), day(d) {}
+    friend class Time;
+};
+
+void Time::display(Date &d)
+{
+    cout << d.year << "/" << d.month << "/" << d.day << endl;
+    cout << hour << ":" << minute << ":" << second << endl;
+}
+
+int main()
+{
+int year,month,day;
+cin>>year>>month>>day;
+Date d1(year,month,day);
+int hour,minute,second;
+cin>>hour>>minute>>second;
+Time t1(hour,minute,second);
+t1.display(d1);
+return 0;
+}
+'''
+
+[[chapters]]
+name = "2057: 数字到字母解码"
+homework_id = "3956570"
+
+[[chapters.levels]]
+name = "2057: 数字到字母解码"
+answer = '''#include <iostream>
+using namespace std;
+class Solution {
+public:
+    int numDecodings(string s) {
+        int n = s.size();
+        if (n == 0) return 0;
+        if (s[0] == '0') return 0;
+        int prev2 = 1, prev1 = 1;
+        for (int i = 1; i < n; i++) {
+            int cur = 0;
+            if (s[i] != '0') cur += prev1;
+            int two = (s[i-1] - '0') * 10 + (s[i] - '0');
+            if (two >= 10 && two <= 26) cur += prev2;
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+}; 
+int main(){
+        Solution s;
+        string str; 
+        cin>>str; 
+        cout<<s.numDecodings(str);
+        return 0;
+} 
+'''
+
+[[chapters]]
+name = "2058: 最长的有效的括号"
+homework_id = "3956571"
+
+[[chapters.levels]]
+name = "2058: 最长的有效的括号"
+answer = '''#include <iostream>
+#include <stack>
+using namespace std;
+class Solution {
+public:
+     int longestValidParentheses(string s) {
+        stack<int> st;
+        st.push(-1);
+        int best = 0;
+        for (int i = 0; i < (int)s.size(); i++) {
+            if (s[i] == '(') st.push(i);
+            else {
+                st.pop();
+                if (st.empty()) st.push(i);
+                else best = max(best, i - st.top());
+            }
+        }
+        return best;
+    }
+}; 
+int main(){
+        Solution s;
+        string str; getline(cin,str); 
+        cout<<s.longestValidParentheses(str);
+        return 0;
+} 
+'''
+
+[[chapters]]
+name = "2215:计算点到直线的应用--友元函数的应用"
+homework_id = "3956572"
+
+[[chapters.levels]]
+name = "2215：计算点到直线的应用--友元函数的应用"
+answer = '''#include <iostream>
+#include <cmath>
+using namespace std;
+class Line;
+class Point
+{     int x,y;
+  public:
+     Point (int x1,int y1) { x=x1; y=y1; }
+     friend double dist(Line l,Point p);
+};
+class Line
+{    int  a,b, c;
+  public :
+     Line(int a1,int b1,int c1)  {a=a1; b=b1; c=c1; }
+     friend double dist (Line l,Point p) ;
+};
+double dist (Line l, Point p)
+{
+    return fabs(l.a * p.x + l.b * p.y + l.c) / sqrt((double)l.a * l.a + (double)l.b * l.b);
+}
+int main()
+{
+    int x, y, a, b, c;
+    cin >> x >> y >> a >> b >> c;
+    Point p(x, y);
+    Line l(a, b, c);
+    cout << dist(l, p) << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2261: 友元类-计算两点间的距离"
+homework_id = "3956573"
+
+[[chapters.levels]]
+name = "2261: 友元类-计算两点间的距离"
+answer = '''#include <iostream>
+#include <cmath>
+using namespace std;
+class Distance;
+class Point
+{
+private:
+    float x, y;
+public:
+    Point(float x1, float y1) { x = x1; y = y1; }
+    friend class Distance;
+};
+class Distance
+{ 
+public:
+    float Dis(Point & p, Point & q)
+    {
+        return sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
+    }
+};
+int main()
+{
+float x1,y1,x2,y2;
+cin>>x1>>y1>>x2>>y2;
+Point p(x1,y1), q(x2,y2);
+Distance d;
+cout<<d.Dis(p,q)<<endl;
+return 0; 
+}
+'''
+
+[[chapters]]
+name = "2059: 边数边唱"
+homework_id = "3956578"
+
+[[chapters.levels]]
+name = "2059: 边数边唱"
+answer = '''#include <iostream>
+using namespace std;
+class Solution {
+public:
+    string countAndSay(int n) {
+        string cur = "1";
+        for (int k = 1; k < n; k++) {
+            string nxt;
+            int i = 0;
+            while (i < (int)cur.size()) {
+                int j = i;
+                while (j < (int)cur.size() && cur[j] == cur[i]) j++;
+                nxt += char('0' + (j - i));
+                nxt += cur[i];
+                i = j;
+            }
+            cur = nxt;
+        }
+        return cur;
+    }
+};
+int main(){
+        Solution s;
+        int n;
+        cin>>n;
+        string res=s.countAndSay(n); cout<<res;
+        return 0;
+} 
+'''
+
+[[chapters]]
+name = "1708:数老鼠"
+homework_id = "3956577"
+
+[[chapters.levels]]
+name = "1708:数老鼠"
+answer = '''#include <iostream>
+using namespace std;
+ 
+class Mouse{
+public:
+    static int num;
+    Mouse() { num++; }
+    Mouse(const Mouse &m) { num++; }
+    ~Mouse() { num--; }
+};
+int Mouse::num = 0;
+ 
+void fn(Mouse m);
+ 
+int main()
+{
+    Mouse::num = 0;
+    Mouse a;
+    cout << Mouse::num << endl;
+    Mouse b(a);
+    cout << Mouse::num << endl;
+    for (int i = 0; i < 10; ++i)
+    {
+        Mouse x;
+        cout << Mouse::num << endl;
+    }
+    fn(a);
+    cout << Mouse::num << endl;
+    return 0;
+}
+ 
+void fn(Mouse m)
+{
+    cout << Mouse::num << endl;
+    Mouse n(m);
+    cout << Mouse::num << endl;
+}
+'''
+
+[[chapters]]
+name = "2263：point个数"
+homework_id = "3956575"
+
+[[chapters.levels]]
+name = "2263：point个数"
+answer = '''#include <iostream>
+using namespace std;
+class Point {
+private:
+    double x, y;
+public:
+    static int count;
+    Point(double a, double b) { x = a; y = b; count++; }
+    ~Point() { count--; }
+    static void showCount() { cout << count << endl; }
+    void showPoint() { cout << x << " " << y << endl; }
+};
+int Point::count = 0;
+int main() {
+    double a, b;
+    while (cin >> a >> b) {
+        if (a == 0 && b == 0) break;
+        new Point(a, b);
+    }
+    Point::showCount();
+    return 0;
+}
+'''
+

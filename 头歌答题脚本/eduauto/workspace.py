@@ -340,10 +340,13 @@ def scrape_status(browser: cdp.Browser, classroom: Page, detail_url: str,
             state = classroom.ws.eval_json(r"""
 JSON.stringify((() => {
   const spin = !!document.querySelector('.ant-spin-spinning');
+  const hdr = [...document.querySelectorAll('thead th, .ant-table-thead th')].map(e => (e.innerText || '').trim());
+  const iStatus = hdr.indexOf('通过状态');
+  const stIdx = iStatus >= 0 ? iStatus : 4;
   const rows = [...document.querySelectorAll('.ant-table-row')];
   const ready = rows.length > 0 && rows.every(tr => {
     const td = tr.querySelectorAll('td');
-    return td.length >= 5 && (td[4].innerText || '').trim().length > 0;
+    return td.length > stIdx && (td[stIdx].innerText || '').trim().length > 0;
   });
   return {spin, n: rows.length, ready};
 })())
@@ -370,13 +373,19 @@ JSON.stringify((() => {
                 break
         time.sleep(0.6)
     rows = classroom.ws.eval_json(r"""
-JSON.stringify([...document.querySelectorAll('.ant-table-row')].map(tr => {
-  const tds = [...tr.querySelectorAll('td')];
-  return {name: (tds[1]?.innerText || '').replace(/\s+/g,' ').trim(),
-          full: (tds[2]?.innerText || '').trim(),
-          score: (tds[3]?.innerText || '').trim(),
-          status: (tds[4]?.innerText || '').trim()};
-}).filter(r => r.name))
+JSON.stringify((() => {
+  const hdr = [...document.querySelectorAll('thead th, .ant-table-thead th')].map(e => (e.innerText || '').trim());
+  const pick = (label, fallback) => { const i = hdr.indexOf(label); return i >= 0 ? i : fallback; };
+  const iName = pick('关卡名称', 1), iFull = pick('关卡分值', 2),
+        iScore = pick('我的得分', 3), iStatus = pick('通过状态', 4);
+  return [...document.querySelectorAll('.ant-table-row')].map(tr => {
+    const tds = [...tr.querySelectorAll('td')];
+    return {name: (tds[iName]?.innerText || '').replace(/\s+/g,' ').trim(),
+            full: (tds[iFull]?.innerText || '').trim(),
+            score: (tds[iScore]?.innerText || '').trim(),
+            status: (tds[iStatus]?.innerText || '').trim()};
+  }).filter(r => r.name);
+})())
 """) or []
     if expect and len(rows) < expect:
         log(f"  ! 详情页只读到 {len(rows)} 行（课堂卡片显示共 {expect} 关），可能有遗漏")
