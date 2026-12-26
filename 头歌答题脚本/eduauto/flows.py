@@ -23,7 +23,7 @@ from eduauto.config import load_course_order, load_state, remember_course_order,
 from eduauto.course import (choose_course, current_course, ensure_answers_file,
                             find_answers_file, list_courses, open_course_list, select_course)
 from eduauto.code import answer_choice, choice_letters, close_file_menu, list_code_files, set_code, write_files
-from eduauto.workspace import ChapterEnterError, advance_level, card_progress_js, enter_chapter, is_passed_row, rewind_to_first, row_at, scrape_status, wait_index_change
+from eduauto.workspace import ChapterEnterError, advance_level, card_progress_js, enter_chapter, is_passed_row, rewind_to_first, row_at, scrape_status, wait_index_change, _ENTER_LOCK
 from eduauto.subjective import (harvest_subjective, load_subjective, run_subjective,
                                 sidecar_path)
 
@@ -199,6 +199,13 @@ def _reload_chapter(answers_path: Path, name: str) -> "Chapter | None":
 
 
 def _open_levels_from_detail(browser: cdp.Browser, target: dict, page: Page):
+    # 和 enter_chapter 共用一把锁：点击详情页的进入按钮会开新标签页，
+    # 若与另一线程的 enter_chapter 并发，对方会把新标签误认成自己的（串章）。
+    with _ENTER_LOCK:
+        return _open_levels_from_detail_locked(browser, target, page)
+
+
+def _open_levels_from_detail_locked(browser: cdp.Browser, target: dict, page: Page):
     """进入章节若落在详情页，点「查看实战/继续挑战/进入实训」进关卡。
 
     返回 (target, page, ok)；成功进入时 target/page 已切换到关卡标签页。
@@ -218,7 +225,7 @@ def _open_levels_from_detail(browser: cdp.Browser, target: dict, page: Page):
     clicked = False
     deadline = time.time() + 15
     while time.time() < deadline and not clicked:
-        for btn_text in ("查看实战", "继续挑战", "进入实训"):
+        for btn_text in ("查看实战", "继续挑战", "进入实训", "开启挑战"):
             if page.click_expr(
                 "[...document.querySelectorAll('a,button')].find("
                 f"e=>(e.innerText||'').trim()==={json.dumps(btn_text)})"

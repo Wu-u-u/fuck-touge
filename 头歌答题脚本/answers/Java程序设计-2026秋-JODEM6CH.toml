@@ -233,7 +233,99 @@ name = "选择题"
 answer = [["D"], ["E", "G"], ["B"]]
 
 [[chapters]]
-name = "Java面向对象（二）"
+name = "Java语言基础（一）- Java初体验"
+homework_id = "4155367"
+
+[[chapters.levels]]
+name = "Java第一课"
+multi = false
+answer = '''
+public class HelloWorld{
+	 /********* Begin *********/
+     public static void main(String[]args){
+          System.out.println("姓名：张三");
+          System.out.println("年龄：25");
+          System.out.println("职业：JAVA高级工程师");
+          System.out.println("薪资：15K");
+     }
+     
+     
+     /********* End *********/
+}
+'''
+
+[[chapters.levels]]
+name = "Java入门测试题"
+answer = [["C"], ["C"], ["D"], ["B", "C"]]
+
+[[chapters.levels]]
+name = "Java关键字"
+multi = false
+answer = '''
+package key;
+/********* Begin *********/
+public class HelloWorld {
+    public static void main(String[] args){
+		System.out.println("hello eduCoder");
+	}
+}
+/********* End *********/
+'''
+
+[[chapters.levels]]
+name = "JAVA关键字测试题"
+answer = [["A", "B", "D"], ["A"]]
+
+[[chapters.levels]]
+name = "JAVA标识符"
+multi = false
+answer = '''
+package chapter2;
+/********* Begin *********/
+public class HelloWorld {
+	
+	String userName = "张三";
+    
+	public static void main(String[] args){
+		System.out.println("hello eduCoder");
+	}
+}
+
+/********* End *********/
+'''
+
+[[chapters.levels]]
+name = "JAVA标识符测试题"
+answer = [["C", "D"], ["D"]]
+
+[[chapters.levels]]
+name = "JAVA注释"
+multi = false
+answer = '''
+package chapter2;
+
+public class HelloEduCoder {
+	/********* Begin *********/
+	public static void main(String[] args) {
+		//System.out.println("hello world");
+		System.out.println("www.educoder.net");
+		/**
+        System.out.println("educoder.net");
+		System.out.println("www.educoder");
+		System.out.println(".net");
+		System.out.println("www");
+        */
+	}
+    /********* End *********/
+}
+'''
+
+[[chapters.levels]]
+name = "JAVA注释测试题"
+answer = [["A", "D", "E"]]
+
+[[chapters]]
+name = "Java面向对象（二） - 封装、继承和多态"
 homework_id = "4155353"
 
 [[chapters.levels]]
@@ -679,6 +771,135 @@ class Lion extends Animal {
         System.out.println("eating meat...");
     }
 	/********* end *********/
+}
+'''
+
+[[chapters]]
+name = "Java语言基础（二）- 变量与数据类型"
+homework_id = "4155366"
+
+[[chapters.levels]]
+name = "变量与常量"
+multi = false
+answer = '''
+package chapter2.step1;
+
+public class HelloWorld{
+	public static void main(String[] args){
+ 		/********* Begin *********/
+        String love="www.educoder.net";
+        System.out.println(love);
+ 		/********* End *********/    
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "变量的使用"
+multi = false
+answer = '''
+package chapter2;
+
+public class HelloVariable {
+	public static void main(String[] args) {
+		/********* Begin *********/
+		String love = "我喜欢在educoder上学习";			//在这里定义变量 love 并赋初值为 我喜欢在educoder上学习
+		/********* End *********/
+		System.out.println("变量love的值为" + love);
+		String userName = "张无忌";
+		/********* Begin *********/
+		userName = "李四";			//在这一行将userName的值改成李四
+		/********* End *********/			
+		System.out.println("重新赋值后变量userName的值为" + userName);
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "变量测试题"
+answer = [["B", "D"], ["C"]]
+
+[[chapters.levels]]
+name = "JAVA数据类型"
+multi = false
+answer = '''
+package chapter2;
+
+public class JavaDataType1 {
+	public static void main(String[] args) {
+		/********* Begin *********/
+		String name = "张无忌";	//在本行定义字符串变量name
+		
+		int age = 23;   //在本行定义年龄变量 age
+		
+        char sex = '男'; 	//在本行定义性别变量 sex	
+		
+		double score = 66.6;	//在本行定义分数变量  score
+		/********* End *********/
+		System.out.println(name + age + "岁" + "性别：" + sex + "这次考了" + score + "分");
+	}
+}	
+	
+'''
+
+[[chapters.levels]]
+name = "Java类型转换"
+multi = false
+answer = '''
+package chapter2;
+public class TypeConvert {
+	public static void main(String[] args) {
+		double score=89.3;
+		/********* Begin *********/
+		int scoreInt=(int)score;
+		/********* End *********/
+		System.out.println(score);
+		System.out.println(scoreInt);
+	}
+}
+'''
+
+[[chapters.levels]]
+name = "JAVA数据类型和类型转换测试题"
+answer = [["C", "D"], ["C", "D"], ["A", "D"]]
+
+[[chapters.levels]]
+name = "Scanner的使用"
+multi = false
+answer = '''
+package chapter2.step7;
+/********* Begin *********/
+import java.util.Scanner;//1.导入Scanner
+/********* End *********/
+public class HelloWorld{
+	public static void main(String[] args){
+		/********* Begin *********/
+        Scanner input = new Scanner(System.in);
+        System.out.println("请录入嫦娥个人信息：");
+        System.out.println("请输入姓名：");
+        String name = input.next();
+        System.out.println("请输入年龄：");
+        int age = input.nextInt();
+        System.out.println("请输入性别：");
+        String sex = input.next();
+        System.out.println("请输入体重：");
+        double weight = input.nextDouble();
+        System.out.println("请输入地址：");
+        String address = input.next();
+        System.out.println("请输入是否已婚：");
+        String marry = input.next();
+        System.out.println("信息如下：");
+        System.out.println("\t姓名："+name);
+        System.out.println("\t年龄："+age+"岁");
+        System.out.println("\t性别："+sex);
+        System.out.println("\t体重："+weight+"kg");
+        System.out.println("\t地址："+address);
+        System.out.println("\t婚否："+marry);
+        input.close();
+
+
+		/********* End *********/
+	}
 }
 '''
 
@@ -1170,13 +1391,132 @@ class BasketballCoach extends Coach {
 '''
 
 [[chapters]]
+name = "Java语言基础（三）- 运算符和表达式"
+homework_id = "4155368"
+
+[[chapters.levels]]
+name = "算数运算符"
+answer = '''package step1;
+import java.util.Scanner;
+
+public class Cal {
+	public static void main(String[] args) {
+		/*********start*********/
+		Scanner sc = new Scanner(System.in);
+		System.out.println("请输入第一个整数");
+		int a = sc.nextInt();
+		System.out.println("请输入第二个整数");
+		int b = sc.nextInt();
+		System.out.println("两数相加的结果为：" + (a + b));
+		System.out.println("两数相减的结果为：" + (a - b));
+		System.out.println("两数相乘的结果为：" + (a * b));
+		System.out.println("两数相除的结果为：" + (a / b));
+		System.out.println("两数取余数的结果为：" + (a % b));
+		/*********end*********/
+	}
+
+}'''
+
+[[chapters.levels]]
+name = "关系运算符"
+answer = '''package step2;
+import java.util.Scanner;
+
+public class Relative {
+	public static void main(String[] args) {
+        Scanner sc=new Scanner(System.in);
+        int a=sc.nextInt();
+        int b=sc.nextInt();
+        /*********start*********/
+		System.out.println("a==b=" + (a == b));
+		System.out.println("a!=b=" + (a != b));
+		System.out.println("a>b=" + (a > b));
+		System.out.println("a<b=" + (a < b));
+		System.out.println("b>=a=" + (b >= a));
+		System.out.println("b<=a=" + (b <= a));
+        /*********end*********/
+	}
+
+}'''
+
+[[chapters.levels]]
+name = "逻辑运算符"
+answer = '''package step3;
+import java.util.Scanner;
+
+
+
+public class testLogic {
+	public static void main(String[] args) {
+        
+		Scanner sc=new Scanner(System.in);
+  		boolean a=sc.nextBoolean();
+        boolean b=sc.nextBoolean();
+        boolean c=sc.nextBoolean();
+        
+		/*********start  *********/
+        System.out.println(!a);
+        System.out.println(a && b);
+        System.out.println(c || b);
+        System.out.println(!b);
+        /*********end  *********/
+	}
+
+}'''
+
+[[chapters.levels]]
+name = "三元运算符"
+answer = '''package step4;
+
+import java.util.Scanner;
+
+public class TestYear {
+	public static void main(String[] args) {
+		Scanner sc=new Scanner(System.in);
+        int year=sc.nextInt();
+        boolean result;
+        /********start********/
+        result = (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) ? true : false;
+        System.out.println(year + "年是否为闰年:" + result);
+        /********end*********/
+	}
+
+}'''
+
+[[chapters.levels]]
+name = "运算符的优先级"
+answer = '''package step5;
+import java.util.Scanner;
+
+public class TestDemo5 {
+	public static void main(String[] args) {
+			Scanner sc=new Scanner(System.in);
+		System.out.println("输入：");
+		int m=sc.nextInt();
+		int n=sc.nextInt();
+		
+		System.out.println("输出：");
+        
+		/*****start*****/
+		System.out.println( (m + n) * 2 );
+		System.out.println( (m - n) % 3 );
+		System.out.println( (m + n) * 2 + (m - n) / 2 );
+		/*****end*****/
+	}
+
+}'''
+
+[[chapters.levels]]
+name = "选择自测题"
+answer = [["D"], ["B"], ["A"], ["C"], ["C"], ["A"], ["A"]]
+
+[[chapters]]
 name = "Java面向对象（四）- 包装类"
 homework_id = "4155354"
 
 [[chapters.levels]]
 name = "基本数据类型和包装类之间的转换"
-answer = '''
-package step1;
+answer = '''package step1;
 
 public class Task {
 	public static void main(String[] args) {
@@ -1279,6 +1619,177 @@ public class Task {
 	} 
 }
 '''
+
+[[chapters]]
+name = "Java语言基础（四）- 分支结构"
+homework_id = "4155349"
+
+[[chapters.levels]]
+name = "Java分支结构之 if...else"
+answer = '''package step2;
+
+import java.util.Scanner;
+
+public class HelloIfStep2 {
+	public static void main(String[] args) {
+		Scanner input = new Scanner(System.in);
+		/******start******/
+		System.out.println("请输入学员成绩：");
+		int score = input.nextInt();
+		if (score >= 85) {
+			System.out.println("优，非常棒！");
+		} else {
+			System.out.println("良，下次加油！");
+		}
+		/******end******/
+	}
+}'''
+
+[[chapters.levels]]
+name = "if语句测试题"
+answer = [["C"], ["C"], ["D"]]
+
+[[chapters.levels]]
+name = "Java分支结构之多重if"
+answer = '''package step3;
+
+import java.util.Scanner;
+
+public class HelloStep3 {
+	public static void main(String[] args) {
+		System.out.println("星级成绩评定系统");
+		System.out.println("请输入成绩：");
+		Scanner sc = new Scanner(System.in);
+		/******start******/
+		int score = sc.nextInt();
+		if (score >= 90) {
+			System.out.println("*****五星成绩");
+		} else if (score >= 80) {
+			System.out.println("****四星成绩");
+		} else if (score >= 70) {
+			System.out.println("***三星成绩");
+		} else if (score >= 60) {
+			System.out.println("**俩星成绩");
+		} else {
+			System.out.println("无星成绩");
+		}
+		/******end******/
+	}
+}'''
+
+[[chapters.levels]]
+name = "Java分支结构之Switch"
+answer = '''package step4;
+
+import java.util.Scanner;
+
+public class HelloSwitch {
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		
+		System.out.println("请输入月份：");
+		
+		int input = sc.nextInt();	//获取输入的月份
+		
+        //通过输入的月份来判断当前季节并输出
+		/*****start*****/
+		switch (input) {
+		case 12:
+		case 1:
+		case 2:
+			System.out.println(input + "月是冬天");
+			break;
+		case 3:
+		case 4:
+		case 5:
+			System.out.println(input + "月是春天");
+			break;
+		case 6:
+		case 7:
+		case 8:
+			System.out.println(input + "月是夏天");
+			break;
+		case 9:
+		case 10:
+		case 11:
+			System.out.println(input + "月是秋天");
+			break;
+		default:
+			System.out.println("输入有误");
+		}
+		/*****end*****/
+		
+	}
+}'''
+
+[[chapters.levels]]
+name = "Switch语句测试题"
+answer = [["C", "D"]]
+
+[[chapters.levels]]
+name = "来吧，我是BOSS！"
+answer = '''package step5;
+
+import java.util.Scanner;
+
+public class Practice {
+    
+    	final static Scanner sc = new Scanner(System.in);	//创建扫描仪
+
+		//第一题
+		public void first(){
+			System.out.println("请输入人数：");
+            int input = sc.nextInt();		//获取输入的数据
+            
+			/*****start*****/
+			if (input < 10) {
+				System.out.println("打半场");
+			} else {
+				System.out.println("打全场");
+			}
+			/*****end*****/
+		}
+		
+		//第二题
+		public void second(){
+			System.out.println("请输入今天星期几：");
+            int input = sc.nextInt();		//获取输入的数据
+            
+			/*****start*****/
+			if (input == 1) {
+				System.out.println("今天吃米饭");
+			} else if (input == 2) {
+				System.out.println("今天吃牛排");
+			} else if (input == 3) {
+				System.out.println("今天吃鸡排");
+			} else {
+				System.out.println("今天吃红烧肉");
+			}
+			/*****end*****/
+		}	
+		
+		//第三题
+		public void third(){
+			System.out.println("请输入今天星期几：");
+            int input = sc.nextInt();		//获取输入的数据
+            
+			/*****start*****/
+			switch (input) {
+			case 1:
+				System.out.println("今天吃米饭");
+				break;
+			case 2:
+				System.out.println("今天吃牛排");
+				break;
+			case 3:
+				System.out.println("今天吃鸡排");
+				break;
+			default:
+				System.out.println("今天吃红烧肉");
+			}
+			/*****end*****/
+		}
+}'''
 
 [[chapters]]
 name = "Java语言基础（五）- 循环结构基础"

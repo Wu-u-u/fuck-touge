@@ -3267,3 +3267,804 @@ int main() {
 }
 '''
 
+[[chapters]]
+name = "2212:子集"
+homework_id = "3956637"
+
+[[chapters.levels]]
+name = "2212:子集"
+multi = false
+answer = '''
+#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+    string a, b;
+    while (cin >> a >> b) {
+        string x, y;
+        for (char c : a) if (c != '"') x += c;
+        for (char c : b) if (c != '"') y += c;
+        int cnt[26] = {0};
+        for (char c : y) cnt[c - 'a']++;
+        bool ok = true;
+        for (char c : x) { if (--cnt[c - 'a'] < 0) { ok = false; break; } }
+        cout << (ok ? "true" : "false") << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2031:链表查询"
+homework_id = "3956585"
+
+[[chapters.levels]]
+name = "2031:链表查询"
+answer = '''#include <iostream>
+using namespace std;
+struct LinkNode {
+    int val;
+    LinkNode* next;
+    LinkNode(int v) { val = v, next = NULL; }
+};
+void find(LinkNode* root, int x) {
+    LinkNode* p = root;
+    while (p != NULL) {
+        if (p->val == x) { cout << "yes" << endl; return; }
+        p = p->next;
+    }
+    cout << "no" << endl;
+}
+int main() {
+    LinkNode* root = NULL;
+    LinkNode* p = NULL;
+    int n, x;
+    cin >> n;
+    while(n --) {
+        cin >> x;
+        LinkNode* temp = new LinkNode(x);
+        if(p == NULL) { p = temp; root = p; }
+        else { p -> next = temp; p = temp; }
+    }
+    while(cin >> x) find(root, x);
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2032: 链表翻转"
+homework_id = "3956586"
+
+[[chapters.levels]]
+name = "2032: 链表翻转"
+answer = '''#include <iostream>
+#include <vector>
+using namespace std;
+struct LinkNode {
+    int val;
+    LinkNode* next;
+    LinkNode(int v) { val = v, next = NULL; }
+};
+void reverse(LinkNode* root) {
+    vector<int> v;
+    LinkNode* p = root;
+    while (p != NULL) { v.push_back(p->val); p = p->next; }
+    for (int i = (int)v.size() - 1; i >= 0; i--) cout << v[i] << " ";
+}
+int main() {
+    LinkNode* root = NULL;
+    LinkNode* p = NULL;
+    int n, x;
+    cin >> n;
+    while(n --) {
+        cin >> x;
+        LinkNode* temp = new LinkNode(x);
+        if(p == NULL) { p = temp; root = p; }
+        else { p -> next = temp; p = temp; }
+    }
+    reverse(root);
+    cout << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2034: 滚动数组"
+homework_id = "3956588"
+
+[[chapters.levels]]
+name = "2034: 滚动数组"
+answer = '''#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+int main() {
+    int n, m;
+    cin >> n >> m;
+    vector<vector<long long>> a(n, vector<long long>(m));
+    for (int i = 0; i < n; i++) for (int j = 0; j < m; j++) cin >> a[i][j];
+    vector<long long> best(m, 0);
+    for (int j = 0; j < m; j++) best[j] = a[0][j] + a[1][j];
+    for (int i = 2; i < n; i++)
+        for (int j = 0; j < m; j++) best[j] = max(best[j], a[i-1][j] + a[i][j]);
+    for (int j = 0; j < m; j++) { if (j) cout << " "; cout << best[j]; }
+    cout << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2043: 回文子串个数"
+homework_id = "3956596"
+
+[[chapters.levels]]
+name = "2043: 回文子串个数"
+answer = '''#include <iostream>
+#include <string>
+using namespace std;
+int main() {
+    int k; string s;
+    cin >> k >> s;
+    int cnt = 0;
+    for (int i = 0; i + k <= (int)s.size(); i++) {
+        bool ok = true;
+        for (int j = 0; j < k / 2; j++) if (s[i + j] != s[i + k - 1 - j]) { ok = false; break; }
+        if (ok) cnt++;
+    }
+    cout << cnt << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2106:螺旋数字正方形"
+homework_id = "3956597"
+
+[[chapters.levels]]
+name = "2106:螺旋数字正方形"
+answer = '''#include <iostream>
+#include <vector>
+#include <cstdio>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    vector<vector<int>> a(n, vector<int>(n, 0));
+    int top = 0, bottom = n - 1, left = 0, right = n - 1, v = 1;
+    while (top <= bottom && left <= right) {
+        for (int j = left; j <= right; j++) a[top][j] = v++;
+        top++;
+        for (int i = top; i <= bottom; i++) a[i][right] = v++;
+        right--;
+        if (top <= bottom) { for (int j = right; j >= left; j--) a[bottom][j] = v++; bottom--; }
+        if (left <= right) { for (int i = bottom; i >= top; i--) a[i][left] = v++; left++; }
+    }
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) printf("%4d", a[i][j]);
+        printf("\n");
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "1723:最大子数组和（加强版）"
+homework_id = "3956606"
+
+[[chapters.levels]]
+name = "1723:最大子数组和（加强版）"
+answer = '''#include <iostream>
+#include <algorithm>
+using namespace std;
+int main() {
+    int n; cin >> n;
+    long long best = -1000000000LL, cur = 0;
+    for (int i = 0; i < n; i++) {
+        long long x; cin >> x;
+        cur = max(x, cur + x);
+        best = max(best, cur);
+    }
+    cout << best << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2124:求最长等值序列"
+homework_id = "3956610"
+
+[[chapters.levels]]
+name = "2124:求最长等值序列"
+answer = '''#include <iostream>
+#include <vector>
+using namespace std;
+int main() {
+    int n;
+    while (cin >> n) {
+        vector<int> a(n);
+        for (int i = 0; i < n; i++) cin >> a[i];
+        int best = 0, bs = -1;
+        int i = 0;
+        while (i < n) {
+            int j = i;
+            while (j + 1 < n && a[j + 1] == a[i]) j++;
+            int len = j - i + 1;
+            if (len > best) { best = len; bs = i; }
+            i = j + 1;
+        }
+        if (best < 2) cout << "No answer." << endl;
+        else cout << bs << " " << bs + best - 1 << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2139:矩阵调整"
+homework_id = "3956617"
+
+[[chapters.levels]]
+name = "2139:矩阵调整"
+answer = '''#include <iostream>
+#include <vector>
+using namespace std;
+int main() {
+    int m, n;
+    cin >> m >> n;
+    vector<vector<int>> a(m, vector<int>(n));
+    for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) cin >> a[i][j];
+    int k = 0;
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < m; j++) {
+            if (j) cout << " ";
+            cout << a[k / n][k % n];
+            k++;
+        }
+        cout << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2148:合法IP地址"
+homework_id = "3956626"
+
+[[chapters.levels]]
+name = "2148:合法IP地址"
+answer = '''#include <iostream>
+#include <string>
+#include <sstream>
+using namespace std;
+bool validIPv4(const string &s) {
+    int parts = 0; string cur;
+    for (int i = 0; i <= (int)s.size(); i++) {
+        if (i == (int)s.size() || s[i] == '.') {
+            if (cur.empty() || cur.size() > 3) return false;
+            if (cur.size() > 1 && cur[0] == '0') return false;
+            for (char c : cur) if (c < '0' || c > '9') return false;
+            int v = atoi(cur.c_str());
+            if (v > 255) return false;
+            parts++; cur.clear();
+        } else cur += s[i];
+    }
+    return parts == 4;
+}
+bool validIPv6(const string &s) {
+    int parts = 0; string cur;
+    for (int i = 0; i <= (int)s.size(); i++) {
+        if (i == (int)s.size() || s[i] == ':') {
+            if (cur.empty() || cur.size() > 4) return false;
+            for (char c : cur) {
+                bool ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+                if (!ok) return false;
+            }
+            parts++; cur.clear();
+        } else cur += s[i];
+    }
+    return parts == 8;
+}
+int main() {
+    string s;
+    while (cin >> s) {
+        if (validIPv4(s)) cout << "IPv4" << endl;
+        else if (validIPv6(s)) cout << "IPv6" << endl;
+        else cout << "Neither" << endl;
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2296:旁听生管理"
+homework_id = "3956652"
+
+[[chapters.levels]]
+name = "2296:旁听生管理"
+answer = '''#include <iostream>
+#include <string>
+using namespace std;
+class student {
+public:
+    student(int number1, string name1, float score1) { number = number1; name = name1; score = score1; }
+    void print() {
+        cout << "ID:" << number << endl;
+        cout << "Name:" << name << endl;
+        cout << "Score:" << score << endl;
+    }
+protected:
+    int number;
+    string name;
+    float score;
+};
+class formalStudent : public student {
+public:
+    formalStudent(int number1, string name1, float score1, string major1)
+        : student(number1, name1, score1) { major = major1; }
+    void print() { cout << "Formal Student:" << endl; student::print(); cout << "major:" << major << endl; }
+private:
+    string major;
+};
+class auditor : public student {
+public:
+    auditor(int number1, string name1, float score1) : student(number1, name1, score1) {}
+    void print() { cout << "auditor:" << endl; student::print(); }
+};
+int main() {
+    string major;
+    cin >> major;
+    int id; string name; float score;
+    cin >> id >> name >> score;
+    formalStudent f(id, name, score, major);
+    f.print();
+    for (int i = 0; i < 2; i++) {
+        cin >> id >> name >> score;
+        auditor a(id, name, score);
+        a.print();
+    }
+    return 0;
+}'''
+
+[[chapters]]
+name = "2076: 基类派生类"
+homework_id = "3956640"
+
+[[chapters.levels]]
+name = "2076: 基类派生类"
+answer = '''#include <iostream>
+class Base {
+    friend class Test;
+    friend class Pal;
+private:
+    int privVar;
+protected:
+    int protVar;
+public:
+    int publVar;
+    Base() : privVar(-2), protVar(-2), publVar(-2) {}
+};
+class Derv : public Base {
+    friend class Test;
+    friend void clobber(Derv&);
+    friend void clobber(Base&);
+private:
+    int j;
+public:
+    void f0() { protVar = -1; }
+    void f1() { publVar = -1; }
+};
+void clobber(Derv& d) { d.protVar = 0; }
+class Derv1 : private Base {
+    friend class Test;
+public:
+    using Base::publVar;
+protected:
+    using Base::protVar;
+};
+void clobber1(Derv1& d) { d.publVar = 1; }
+class Pal {
+    friend class Test;
+public:
+    void f0(Base& b) { b.protVar = 1; }
+    void f2(Derv& b) { b.protVar = 1; }
+};
+class Test {
+public:
+    void f0() { Derv d; d.f0(); std::cout << d.publVar << ' ' << d.protVar << '\n'; }
+    void f1() { Derv1 d; clobber1(d); std::cout << d.publVar << ' ' << d.protVar << '\n'; }
+    void f2() { Derv d; clobber(d); std::cout << d.publVar << ' ' << d.protVar << '\n'; }
+    void f3() { Base b; Pal p; p.f0(b); std::cout << b.publVar << ' ' << b.protVar << ' ' << b.privVar << '\n'; }
+    void f4() { Derv d; Pal p; p.f0(d); std::cout << d.publVar << ' ' << d.protVar << '\n'; }
+};
+void case0() { Test t; t.f0(); }
+void case1() { Test t; t.f1(); }
+void case2() { Test t; t.f2(); }
+void case3() { Test t; t.f3(); }
+void case4() { Test t; t.f4(); }
+int main() {
+    int kind;
+    std::cin >> kind;
+    switch (kind) {
+        case 0: case0(); break;
+        case 1: case1(); break;
+        case 2: case2(); break;
+        case 3: case3(); break;
+        case 4: case4(); break;
+    }
+    return 0;
+}'''
+
+[[chapters]]
+name = "2077: 虚基类"
+homework_id = "3956641"
+
+[[chapters.levels]]
+name = "2077: 虚基类"
+answer = '''#include <iostream>
+using namespace std;
+class T;
+class A { public: int a; A(int v=0){a=v;} friend class T; };
+class B : virtual public A { public: int b; B(int v=1):A(v){b=v;} friend class T; };
+class C : virtual public A { public: int c; C(int v=2):A(v){c=v;} friend class T; };
+class D : public B, public C { public: int d; D(int v=3):A(v),B(v),C(v){d=v;} friend class T; };
+class T {
+public:
+    void f(const A& x){ cout << x.a << endl; }
+    void f(const B& x){ cout << x.a << " " << x.b << endl; }
+    void f(const C& x){ cout << x.a << " " << x.c << endl; }
+    void f(const D& x){ cout << x.a << " " << x.b << " " << x.c << " " << x.d << endl; }
+};
+int main() {
+    int n;
+    cin >> n;
+    T t;
+    if (n == 0) { A a(n); t.f(a); }
+    else if (n == 1) { B b(n); t.f(b); }
+    else if (n == 2) { C c(n); t.f(c); }
+    else { D d(n); t.f(d); }
+    return 0;
+}'''
+
+[[chapters]]
+name = "2078: 多重继承"
+homework_id = "3956642"
+
+[[chapters.levels]]
+name = "2078: 多重继承"
+answer = '''#include <iostream>
+using namespace std;
+class T;
+class A { public: int a; A(int v=0){a=v;} friend class T; };
+class B : virtual public A { public: int b; B(int v=1):A(v){b=v;} friend class T; };
+class C { public: int c; C(int v=2){c=v;} friend class T; };
+class D : protected B, public C { public: int d; D(int v=3):A(v),B(v),C(v){d=v;} friend class T; };
+class T {
+public:
+    void f(const A& x){ cout << x.a << endl; }
+    void f(const B& x){ cout << x.a << " " << x.b << endl; }
+    void f(const C& x){ cout << x.c << endl; }
+    void f(const D& x){ cout << x.a << " " << x.b << " " << x.c << " " << x.d << endl; }
+};
+int main() {
+    int n;
+    cin >> n;
+    T t;
+    if (n == 0) { A a(n); t.f(a); }
+    else if (n == 1) { B b(n); t.f(b); }
+    else if (n == 2) { C c(n); t.f(c); }
+    else { D d(n); t.f(d); }
+    return 0;
+}'''
+
+[[chapters]]
+name = "2079: 拷贝构造"
+homework_id = "3956643"
+
+[[chapters.levels]]
+name = "2079: 拷贝构造"
+answer = '''#include <iostream>
+using namespace std;
+class T;
+class A { public: int a; A(int v=0){a=v;} A(const A& o){a=o.a;} friend class T; };
+class B { public: int b; B(int v=1){b=v;} B(const B& o){b=o.b;} friend class T; };
+class C { public: int c; C(int v=2){c=v;} C(const C& o){c=o.c;} friend class T; };
+class D : virtual public A, public B, public C {
+public:
+    int d;
+    D(int v=3):A(v),B(v),C(v){d=v;}
+    D(const D& o):A(o),B(o),C(o){d=o.d;}
+    friend class T;
+};
+class T {
+public:
+    void f(const A& x){ cout << x.a << endl; }
+    void f(const B& x){ cout << x.b << endl; }
+    void f(const C& x){ cout << x.c << endl; }
+    void f(const D& x){ cout << x.a << " " << x.b << " " << x.c << " " << x.d << endl; }
+};
+int main() {
+    int n;
+    cin >> n;
+    T t;
+    if (n == 8) {
+        D d;
+        t.f(d);
+    } else if (n == 3) {
+        D d(6);
+        t.f(d);
+    } else if (n == 9) {
+        C c;
+        t.f(c);
+    } else if (n == 5) {
+        A a(9);
+        t.f(a);
+    } else {
+        D d;
+        t.f(d);
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "1732:多继承"
+homework_id = "3956645"
+
+[[chapters.levels]]
+name = "1732:多继承"
+answer = '''#include <iostream>
+using namespace std;
+class Base1 { public: Base1(int x); ~Base1(); };
+class Base2 { public: Base2(int x); ~Base2(); };
+class Base3 { public: Base3(int x); ~Base3(); };
+class Derived : public Base2, public Base1, public Base3
+{
+public:
+    Derived(int x1, int x2, int x3, int x4);
+    ~Derived();
+};
+Base1::Base1(int x) { cout << "Base1 constructor called " << x << endl; }
+Base1::~Base1() { cout << "Base1 destructor called" << endl; }
+Base2::Base2(int x) { cout << "Base2 constructor called " << x << endl; }
+Base2::~Base2() { cout << "Base2 destructor called" << endl; }
+Base3::Base3(int x) { cout << "Base3 constructor called " << x << endl; }
+Base3::~Base3() { cout << "Base3 destructor called" << endl; }
+Derived::Derived(int x1, int x2, int x3, int x4) : Base2(x3), Base1(x2), Base3(x4)
+{
+    cout << "Derived constructor called " << x1 << endl;
+}
+Derived::~Derived() { cout << "Derived destructor called" << endl; }
+int main()
+{
+    int x[4];
+    for (int i = 0; i < 4; ++i) cin >> x[i];
+    Derived d(x[0], x[1], x[2], x[3]);
+    return 0;
+}'''
+
+[[chapters]]
+name = "1742:用类实现a+b(2)"
+homework_id = "3956647"
+
+[[chapters.levels]]
+name = "1742:用类实现a+b(2)"
+answer = '''#include <iostream>
+using namespace std;
+struct Base1 { int x; Base1(int x); };
+struct Base2 { int x; Base2(int x); };
+struct Derived : public Base1, public Base2 { int x; Derived(Base1& a, Base2& b); };
+Base1::Base1(int x) { this->x = x; }
+Base2::Base2(int x) { this->x = x; }
+Derived::Derived(Base1& a, Base2& b) : Base1(a.x), Base2(b.x) { x = a.x + b.x; }
+int main()
+{
+    int x, y;
+    cin >> x >> y;
+    Base1 a(x);
+    Base2 b(y);
+    Derived d(a, b);
+    cout << d.Base1::x << "+" << d.Base2::x << "=" << d.x << endl;
+    return 0;
+}'''
+
+[[chapters]]
+name = "2294:String 类"
+homework_id = "3956650"
+
+[[chapters.levels]]
+name = "2294:String 类"
+answer = '''#include <iostream>
+#include <cstring>
+#include <cstdlib>
+using namespace std;
+class MyString {
+    char s[8192];
+public:
+    MyString() { s[0] = 0; }
+    MyString(const char *p) { strcpy(s, p); }
+    MyString(const MyString &o) { strcpy(s, o.s); }
+    MyString &operator=(const MyString &o) { strcpy(s, o.s); return *this; }
+    MyString &operator=(const char *p) { strcpy(s, p); return *this; }
+    MyString operator+(const MyString &o) const { MyString r; strcpy(r.s, s); strcat(r.s, o.s); return r; }
+    MyString operator+(const char *p) const { MyString r; strcpy(r.s, s); strcat(r.s, p); return r; }
+    MyString &operator+=(const char *p) { strcat(s, p); return *this; }
+    char &operator[](int i) { return s[i]; }
+    MyString operator()(int start, int len) const { MyString r; strncpy(r.s, s + start, len); r.s[len] = 0; return r; }
+    bool operator<(const MyString &o) const { return strcmp(s, o.s) < 0; }
+    bool operator==(const MyString &o) const { return strcmp(s, o.s) == 0; }
+    bool operator>(const MyString &o) const { return strcmp(s, o.s) > 0; }
+    friend ostream &operator<<(ostream &os, const MyString &m) { return os << m.s; }
+    const char *c_str() const { return s; }
+};
+MyString operator+(const char *a, const MyString &b) { MyString r(a); r += b.c_str(); return r; }
+int CompareString(const void * e1, const void * e2) {
+    MyString * s1 = (MyString * ) e1;
+    MyString * s2 = (MyString * ) e2;
+    if( *s1 < *s2 ) return -1;
+    else if( *s1 == *s2 ) return 0;
+    else if( *s1 > *s2 ) return 1;
+    return 0;
+}
+int main() {
+    MyString s1("abcd-"),s2,s3("efgh-"),s4(s1);
+    MyString SArray[4] = {"big","me","about","take"};
+    cout << "1. " << s1 << s2 << s3<< s4<< endl;
+    s4 = s3; s3 = s1 + s3;
+    cout << "2. " << s1 << endl;
+    cout << "3." << s2 << endl;
+    cout << "4. " << s3 << endl;
+    cout << "5. " << s4 << endl;
+    cout << "6. " << s1[2] << endl;
+    s2 = s1; s1 = "ijkl-";
+    s1[2] = 'A' ;
+    cout << "7. " << s2 << endl;
+    cout << "8. " << s1 << endl;
+    s1 += "mnop";
+    cout << "9. " << s1 << endl;
+    s4 = "qrst-" + s2;
+    cout << "10. " << s4 << endl;
+    s1 = s2 + s4 + " uvw " + "xyz";
+    cout << "11. " << s1 << endl;
+    qsort(SArray,4,sizeof(MyString), CompareString);
+    for( int i = 0;i < 4;++i ) cout << SArray[i] << endl;
+    cout << s1(0,4) << endl;
+    cout << s1(5,10) << endl;
+    return 0;
+}'''
+
+[[chapters]]
+name = "2305:数的继承"
+homework_id = "3956661"
+
+[[chapters.levels]]
+name = "2305:数的继承"
+answer = '''#include <iostream>
+using namespace std;
+class Number {
+public:
+    int x;
+    Number(int v) : x(v) {}
+};
+class Square : public Number {
+public:
+    Square(int v) : Number(v) {}
+    int calc() { return x * x; }
+};
+class Cube : public Number {
+public:
+    Cube(int v) : Number(v) {}
+    int calc() { return x * x * x; }
+};
+int main() {
+    int n;
+    cin >> n;
+    Square s(n);
+    Cube c(n);
+    cout << s.calc() << endl;
+    cout << c.calc() << endl;
+    return 0;
+}'''
+
+[[chapters]]
+name = "2302:韩信的新技能"
+homework_id = "3956658"
+
+[[chapters.levels]]
+name = "2302:韩信的新技能"
+answer = '''#include <iostream>
+using namespace std;
+class Hanxin {
+public:
+    Hanxin() {}
+    ~Hanxin() {}
+    int hanxindianbing() { return 0; }
+};
+class NewHanxin : public Hanxin {
+public:
+    int hanxindianbing() {
+        int r3, r5, r7, dmg;
+        cin >> r3 >> r5 >> r7 >> dmg;
+        int n = 0;
+        for (int i = 1; i < 100000; i++) {
+            if (i % 3 == r3 && i % 5 == r5 && i % 7 == r7) { n = i; break; }
+        }
+        if (n == 0) return 0;
+        return dmg / n;
+    }
+};
+int main() {
+    NewHanxin h;
+    cout << h.hanxindianbing() << endl;
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2299:东主楼前的车"
+homework_id = "3956655"
+
+[[chapters.levels]]
+name = "2299:东主楼前的车"
+answer = '''#include <iostream>
+#include <string>
+using namespace std;
+class Park {};
+class Automobile {
+public:
+    Automobile(string plateNO) : plateNO(plateNO) {}
+    void enter(Park &park) {}
+    void leave(Park &park) {}
+    string getPlateNO() { return plateNO; }
+protected:
+    string plateNO;
+};
+class Car : public Automobile {
+public:
+    Car(string p) : Automobile(p) {}
+    void show() { cout << getPlateNO() << " is a Car" << endl; }
+};
+class Truck : public Automobile {
+public:
+    Truck(string p) : Automobile(p) {}
+    void show() { cout << getPlateNO() << " is a Trunk" << endl; }
+};
+class Bus : public Automobile {
+public:
+    Bus(string p) : Automobile(p) {}
+    void show() { cout << getPlateNO() << " is a Bus" << endl; }
+};
+int main() {
+    string plate, type;
+    while (cin >> plate >> type) {
+        if (type == "Car") { Car c(plate); c.show(); }
+        else if (type == "Bus") { Bus b(plate); b.show(); }
+        else { Truck t(plate); t.show(); }
+    }
+    return 0;
+}
+'''
+
+[[chapters]]
+name = "2298:不可被继承的类"
+homework_id = "3956654"
+
+[[chapters.levels]]
+name = "2298:不可被继承的类"
+answer = '''#include <iostream>
+#include <string>
+using namespace std;
+class Unique final {
+public:
+    string name;
+    Unique(const string &n) : name(n) {}
+    ~Unique() {}
+};
+int main() {
+    string a;
+    cin >> a;
+    Unique u(a);
+    cout << "Class \"" << a << "\" is unique" << endl;
+    cout << a << endl;
+    return 0;
+}
+'''
+

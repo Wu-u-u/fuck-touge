@@ -19,7 +19,7 @@ PASS_STATUS = {"已通过", "已提交"}
 
 # 预加载线程和主线程不能同时通过“点击后找新 target”认领标签页；
 # 它们共享浏览器目标列表，必须把整个进入流程串行化。
-_ENTER_LOCK = threading.Lock()
+_ENTER_LOCK = threading.RLock()
 
 
 # 课堂卡片的双向匹配：档案名常常比卡片标题长（如档案「Java面向对象（二） - 封装、
