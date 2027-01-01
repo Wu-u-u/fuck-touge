@@ -678,6 +678,63 @@ JSON.stringify([...document.querySelectorAll('.option')].map(g =>
     log(f"    ✓ 已选 {len(norm_items)} 题（勾选数已核对）")
 
 
+def fill_items(answer) -> list[list[str]]:
+    """把档案里的填空题答案规整成每题一个字符串列表：[[空1, 空2], ...]。"""
+    if not isinstance(answer, (list, tuple)) or not answer:
+        raise ValueError("填空题答案必须是二维数组，例如 [[\"答案1\", \"答案2\"], [\"答案3\"]]")
+    out: list[list[str]] = []
+    for qi, group in enumerate(answer, 1):
+        if not isinstance(group, (list, tuple)) or not group:
+            raise ValueError(f"填空题第 {qi} 题答案必须是非空数组")
+        out.append([str(v) for v in group])
+    return out
+
+
+def answer_fill(page: Page, answer) -> None:
+    """填空题：按 `.option` 组顺序把二维答案写入每组 textarea 并回读核对。"""
+    norm_items = fill_items(answer)
+    payload = json.dumps(norm_items, ensure_ascii=False)
+    try:
+        groups = int(page.ws.eval("document.querySelectorAll('.option').length") or 0)
+    except (cdp.CDPError, TypeError, ValueError):
+        groups = 0
+    if groups != len(norm_items):
+        raise RuntimeError(
+            f"页面填空题组数（{groups}）与答案题数（{len(norm_items)}）不一致，已停止")
+
+    def apply_and_read() -> list[list[str]]:
+        got = page.ws.eval_json(
+            "(function(items){"
+            "const set=Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set;"
+            "const gs=[...document.querySelectorAll('.option')];"
+            "gs.forEach((g,gi)=>{"
+            " const tas=[...g.querySelectorAll('textarea')];"
+            " const vals=items[gi]||[];"
+            " tas.forEach((ta,i)=>{"
+            "   set.call(ta, i < vals.length ? vals[i] : '');"
+            "   ta.dispatchEvent(new Event('input',{bubbles:true}));"
+            "   ta.dispatchEvent(new Event('change',{bubbles:true}));"
+            " });"
+            "});"
+            "return JSON.stringify(gs.map(g=>[...g.querySelectorAll('textarea')].map(t=>t.value)));"
+            f"}})({payload})"
+        ) or []
+        return got
+
+    got = apply_and_read()
+    time.sleep(0.3)
+    got = apply_and_read()
+    if got != norm_items:
+        # 平台可能把 textarea 的换行统一成 \n；再按逐项内容比对一次
+        def norm(vals):
+            return [[str(v).replace("\r\n", "\n") for v in g] for g in vals]
+        if norm(got) != norm(norm_items):
+            raise RuntimeError(
+                f"填空题写入内容与答案不一致（实际 {got}，应为 {norm_items}）")
+    blanks = sum(len(g) for g in norm_items)
+    log(f"    ✓ 已填 {len(norm_items)} 题填空题（{blanks} 空，写入已核对）")
+
+
 def choice_letters(answer) -> list:
     """把档案里的选择题答案规整成「每题一项」的列表；多选题为子列表。
 

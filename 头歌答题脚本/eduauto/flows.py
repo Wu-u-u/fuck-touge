@@ -22,7 +22,7 @@ from eduauto.browser import classroom_page, ensure_browser, ensure_login, stop_b
 from eduauto.config import load_course_order, load_state, remember_course_order, setup_slot
 from eduauto.course import (choose_course, current_course, ensure_answers_file,
                             find_answers_file, list_courses, open_course_list, select_course)
-from eduauto.code import answer_choice, choice_letters, close_file_menu, list_code_files, set_code, write_files
+from eduauto.code import answer_choice, answer_fill, choice_letters, close_file_menu, list_code_files, set_code, write_files
 from eduauto.workspace import ChapterEnterError, advance_level, card_progress_js, enter_chapter, is_passed_row, rewind_to_first, rewind_to_index, row_at, scrape_status, wait_index_change, _ENTER_LOCK
 
 
@@ -42,10 +42,6 @@ FAIL_LABELS = {
     "navigation": "跳关",
     "exception": "异常",
 }
-
-
-def _mark_failure(stats: dict, kind: str) -> None:
-    stats.setdefault("failure_kind", kind)
 
 
 def _chapter_norm(s: str) -> str:
@@ -73,10 +69,21 @@ def _book_lookup(chapters, name: str):
 
 
 def list_classroom_cards(page: Page, *, all_pages: bool = False) -> list[dict]:
-    """读课堂页的章节卡片（名称 / 是否可进入 / 进度 / 是否已截止）。
+    """读课堂章节卡片（名称 / 是否可进入 / 进度 / 是否已截止）。
 
-    all_pages=True 时会翻完分页再回到第 1 页，供 run 自动筛选使用。
+    优先走课程 homework_commons 只读接口；接口不可用时回退课堂页 DOM 扫描。
+    all_pages=True 时 DOM 回退会翻完分页再回到第 1 页，供 run 自动筛选使用。
     """
+    try:
+        from eduauto import api
+        cur_url = str(page.ws.eval("location.href") or "")
+        m_cid = re.search(r"/classrooms/([^/]+)/", cur_url)
+        if m_cid:
+            cards = api.classroom_cards(page, m_cid.group(1))
+            if cards is not None:
+                return cards
+    except Exception:
+        pass
     # 卡片异步渲染：先等列表出现（最多 30 秒），避免读到空列表
     for _ in range(60):
         try:
@@ -542,13 +549,6 @@ def cmd_harvest(args, cfg: dict) -> None:
         log("\n本轮没有采集到可写回的答案。")
 
 
-def cmd_scan_retired() -> None:
-    log("scan 已并入 harvest（v0.9.12）：")
-    log("  python3 答题.py harvest [章节...] [-f]")
-    log("  ——自动补骨架；有已满分关卡就采集答案；已截止章节只提示、跳过。")
-    sys.exit(0)
-
-
 def _fill_preloaded_level(page: Page, st: dict, lv) -> bool:
     """只给预加载标签页写第一关答案，不点评测。
 
@@ -861,8 +861,9 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     die(f"第{idx}关跳过时无法跳到下一关，已暂停。")
                 continue
 
-            # AI 自动补空答案（只处理单文件代码/选择题）
-            if cfg.get("run", {}).get("ai"):
+            is_fill_page = st.get("fillCount", 0) > 0 and st.get("choiceInputs", 0) == 0
+            # AI 自动补空答案（只处理单文件代码/选择题；填空题不支持 AI）
+            if cfg.get("run", {}).get("ai") and not is_fill_page:
                 _ai_fill_answer(page, st, lv, ch, idx, cfg)
 
             # 作答
@@ -917,6 +918,15 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     except RuntimeError as e:
                         stats["failed"] += 1
                         die(f"第{idx}关「{lname}」写入代码失败，已暂停：{e}")
+            elif is_fill_page:
+                if lv.answer_empty():
+                    stats["failed"] += 1
+                    raise ChapterIncomplete(f"第{idx}关「{lname}」的 answer 是空的")
+                try:
+                    answer_fill(page, lv.answer)
+                except (ValueError, RuntimeError) as e:
+                    stats["failed"] += 1
+                    die(f"第{idx}关「{lname}」填空写入失败，已暂停：{e}")
             elif st.get("choiceCount", 0) > 0:
                 if lv.answer_empty():
                     stats["failed"] += 1
@@ -928,7 +938,7 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     die(f"第{idx}关「{lname}」选项勾选失败，已暂停：{e}")
             else:
                 stats["failed"] += 1
-                die(f"第{idx}关「{lname}」既没有编辑器也没有选择题，无法作答，已暂停。")
+                die(f"第{idx}关「{lname}」既没有编辑器也没有选择题/填空题，无法作答，已暂停。")
 
             fail0 = st.get("failMsgs", 0)
             ctx = {"index0": idx, "url0": st.get("url"), "fail0": fail0,

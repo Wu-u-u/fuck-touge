@@ -33,6 +33,8 @@ JSON.stringify((function(){
       .filter(el => (el.innerText||'').includes('评测未通过')).length;
   const options = [...document.querySelectorAll('.option')];
   const checked = [...document.querySelectorAll('.option input[type=radio]')].filter(i => i.checked).length;
+  const fillCount = document.querySelectorAll('textarea').length;
+  const choiceInputs = document.querySelectorAll('.option input[type=radio],.option input[type=checkbox]').length;
   return {
     url: location.href,
     ready: document.readyState,
@@ -46,6 +48,8 @@ JSON.stringify((function(){
     hasNext: !!next,
     hasPrev: !!prev,
     choiceCount: options.length,
+    choiceInputs: choiceInputs,
+    fillCount: fillCount,
     checkedCount: checked,
     popup: !!popup,
     popupBtns: popupBtns,

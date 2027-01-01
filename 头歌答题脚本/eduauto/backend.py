@@ -1,38 +1,13 @@
-"""浏览器后端统一接口（D5）。
-
-答题脚本只依赖一个很小的浏览器/页面会话调用面：
-
-  · ``BrowserLike``：枚举/查找/新建/关闭标签页，并 ``attach`` 出会话；
-  · ``PageSessionLike``：求值、等待、鼠标、按键与关闭会话。
-
-``cdp.Browser`` / ``cdp.WS``（默认后端）与
-``pw_backend.PlaywrightBrowser`` / ``pw_backend.PlaywrightWS``（可选后端）
-都在结构上满足这两个 Protocol；业务代码只按 Protocol 编程，不再关心
-底层是手写 CDP 还是 Playwright。
-
-后端选择只看环境变量 ``EDUAUTO_BACKEND``：
-
-  · 未设置 / 空值 / ``cdp`` → 默认 ``cdp``，行为与旧版完全一致；
-  · 显式 ``playwright`` → 使用 Playwright 接管已运行的调试 Edge；
-  · 其他未知值 → 本模块只如实返回，调用方按默认 ``cdp`` 处理并提示。
-
-本模块不导入 ``cdp`` 或 ``playwright``，避免可选依赖影响默认路径。
-"""
+"""浏览器/页面会话的最小 Protocol 接口（默认 CDP 实现）。"""
 
 from __future__ import annotations
 
-import os
-from collections.abc import Mapping
 from typing import Protocol, runtime_checkable
-
-DEFAULT_BACKEND = "cdp"
-PLAYWRIGHT_BACKEND = "playwright"
-SUPPORTED_BACKENDS = (DEFAULT_BACKEND, PLAYWRIGHT_BACKEND)
 
 
 @runtime_checkable
 class PageSessionLike(Protocol):
-    """页面会话的最小调用面（``cdp.WS`` / ``PlaywrightWS``）。"""
+    """页面会话的最小调用面（``cdp.WS``）。"""
 
     def eval(self, expression: str, await_promise: bool = True):
         """执行 JS 并返回结果。"""
@@ -43,7 +18,7 @@ class PageSessionLike(Protocol):
         ...
 
     def call(self, method: str, params: dict | None = None) -> dict:
-        """发送一条底层命令（CDP 方法名或适配器映射）。"""
+        """发送一条底层命令。"""
         ...
 
     def wait_for(self, expression: str, timeout: float = 30.0,
@@ -66,7 +41,7 @@ class PageSessionLike(Protocol):
 
 @runtime_checkable
 class BrowserLike(Protocol):
-    """浏览器级最小调用面（``cdp.Browser`` / ``PlaywrightBrowser``）。"""
+    """浏览器级最小调用面（``cdp.Browser``）。"""
 
     def pages(self, url_substr: str | None = None) -> list[dict]:
         """列出标签页（可选的 URL 子串过滤）。"""
@@ -91,27 +66,3 @@ class BrowserLike(Protocol):
     def close_target(self, target_id: str) -> None:
         """关闭指定标签页（不存在时静默忽略）。"""
         ...
-
-
-def backend_name(environ: Mapping[str, str] | None = None) -> str:
-    """读取 ``EDUAUTO_BACKEND``；未设置/空值返回默认 ``cdp``。
-
-    ``environ`` 可注入（测试用）；默认读进程环境变量。
-    """
-    source = os.environ if environ is None else environ
-    raw = source.get("EDUAUTO_BACKEND")
-    if raw is None:
-        return DEFAULT_BACKEND
-    name = str(raw).strip().lower()
-    return name or DEFAULT_BACKEND
-
-
-def is_playwright(environ: Mapping[str, str] | None = None) -> bool:
-    """是否显式选择了 Playwright 后端（只有精确值 ``playwright`` 才算）。"""
-    return backend_name(environ) == PLAYWRIGHT_BACKEND
-
-
-def unknown_backend(environ: Mapping[str, str] | None = None) -> str | None:
-    """返回未知的后端名；合法或未设置时返回 ``None``。"""
-    name = backend_name(environ)
-    return None if name in SUPPORTED_BACKENDS else name

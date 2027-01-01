@@ -38,7 +38,7 @@ from eduauto.browser import (
 )
 from eduauto.config import (SLOT_RE, apply_current_profile, load_config, load_state,
                             remember_course_order, remember_name, setup_slot)
-from eduauto.flows import cmd_cd, cmd_harvest, cmd_run, cmd_scan_retired
+from eduauto.flows import cmd_cd, cmd_harvest, cmd_run
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -93,20 +93,15 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def add_chapter_args(p):
-        """章节参数：位置参数为主（可多个、可用片段），--chapter 保留为旧写法。"""
+        """章节参数：位置参数（可多个、可用片段）。"""
         p.add_argument("chapters", nargs="*", metavar="章节名",
                        help="要处理的章节，可写多个、支持名称片段；省略=全部")
-        p.add_argument("--chapter", action="append", default=[], dest="chapter_opt",
-                       help="兼容旧写法，等价于位置参数（可多次）")
 
     p_browser = sub.add_parser("browser", help="启动/检查专用副本浏览器；无参数列出档案槽")
     p_browser.add_argument(
         "slot", nargs="?", default=None,
         help="1-99 记住并切换对应档案；new 每次全新；1new~99new 清除该槽记忆换全新",
     )
-    p_scan = sub.add_parser("scan", help="（已并入 harvest，仅保留兼容提示）")
-    add_chapter_args(p_scan)
-    p_scan.add_argument("-a", "--all", action="store_true", help=argparse.SUPPRESS)
     p_cd = sub.add_parser("cd", help="选择课程并进入课程起始页")
     p_cd.add_argument("target", nargs="?", default=None,
                       help="课程序号（cd 列表里的编号）或课程名片段；省略=列出课程")
@@ -137,7 +132,7 @@ def main() -> None:
 
     args = ap.parse_args()
     if hasattr(args, "chapters"):
-        args.chapter = list(args.chapters) + list(args.chapter_opt)   # 位置参数 + 旧写法合并
+        args.chapter = list(args.chapters)
     cfg_path = Path(args.config).expanduser()
     if not cfg_path.exists():
         die(f"配置文件不存在：{cfg_path}")
@@ -165,8 +160,6 @@ def main() -> None:
         for i, name in enumerate(courses, 1):
             log(f"  {i}. {name}")
         log("用 python3 答题.py cd 查看课程，cd 序号/课程名 进入课程。")
-    elif args.cmd == "scan":
-        cmd_scan_retired()
     elif args.cmd == "cd":
         cmd_cd(args, cfg)
     elif args.cmd == "harvest":

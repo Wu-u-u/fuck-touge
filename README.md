@@ -5,7 +5,7 @@
 | 组件 | 形态 | 作用 |
 |---|---|---|
 | **Fuck头歌** | Edge / Chromium 浏览器扩展（MV3，TypeScript + esbuild） | 头歌：粘贴/复制、自动下一关、编辑器美化、壁纸；智慧树：1.25x、自动连播、课中弹题（使用 `debugger` 真实点击） |
-| **头歌答题脚本** | Python 半自动答题器（默认零依赖 CDP，可选 Playwright 后端） | 按「标准答案档案」自动填答案、点评测；自动筛选未完成章节、后台预加载下一章、跳过已满分关卡，支持多代码文件、多账号档案槽 |
+| **头歌答题脚本** | Python 半自动答题器（只用标准库 CDP） | 按「标准答案档案」自动填答案、点评测；接口优先读取进度，失败回退 DOM；支持代码题/选择题/填空题、多账号档案槽 |
 
 脚本还提供 DeepSeek AI 自动补空答案（run --ai，直接写档案并评测）、Textual TUI、本地只读状态面板、popup 状态/日志。
 
@@ -17,7 +17,7 @@
 
 | 部分 | 语言 / 工具 | 说明 |
 |---|---|---|
-| 头歌答题脚本 | **Python 3**（标准库为主） | 默认零依赖，直接用 CDP 连调试端口；可选 Playwright 后端 |
+| 头歌答题脚本 | **Python 3**（标准库） | 直接用 CDP 连调试端口 |
 | Fuck头歌 | **TypeScript 5** + esbuild + Vitest | MV3 浏览器扩展；`dist/` 是构建产物，不入库 |
 | 站点隔离 | 独立 content/popup/service worker | `sites/educoder` 与 `sites/zhihuishu` 业务代码不互相引用 |
 | 答案档案 | TOML / JSON | 按课程存放标准答案、选题答案与运行状态 |
@@ -104,27 +104,6 @@ python3 答题.py run -y             # 只处理当前课程：自动跳过已�
 python3 答题.py run -y -b 1 2 3    # 用当前课程，依次在 1/2/3 号槽位跑同一门课
 # 章节参数直接跟在命令后，如：run -y 五 七 / harvest 八
 ```
-
-#### 可选：Playwright 后端
-
-默认使用脚本自带的零依赖 CDP 客户端；**不设置任何环境变量时行为完全不变**。
-只有显式指定 `EDUAUTO_BACKEND=playwright` 才会切换到 Playwright，接管**已经启动**的调试 Edge：
-
-```bash
-python3 -m pip install -r requirements.txt   # playwright>=1.40，仅此模式需要
-
-EDUAUTO_BACKEND=playwright python3 答题.py browser 1
-EDUAUTO_BACKEND=playwright python3 答题.py harvest
-EDUAUTO_BACKEND=playwright python3 答题.py run -y "章节名"
-```
-
-Playwright 模式的限制（与默认 cdp 的差异）：
-
-- **要求 Edge 已经启动**并开放调试端口（默认 9222）；脚本不会自动启动浏览器，也不会关闭共享 Edge。
-- **不自动切换档案槽**：直接复用当前运行中的 Edge。需要换槽时先手动退出 Edge，或用 cdp 模式运行 `browser N`。
-- **不管理扩展**：沿用浏览器里已加载的 Fuck头歌；未加载时脚本会走自己的跳关兜底。
-- **按键仅支持 Escape**（关代码弹窗兜底）；其他按键/未实现的 CDP 方法会明确报错，不会静默忽略。
-- 连接现有 Edge 不需要执行 `playwright install` 下载浏览器内核。
 
 更多命令与场景（采集已完成答案、多账号档案槽、失败续跑等）见
 `头歌答题脚本/使用教程.txt`；实现原理与平台踩坑见 `头歌答题脚本/脚本详细.md`。

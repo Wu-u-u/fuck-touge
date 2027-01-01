@@ -83,10 +83,15 @@ def wait_outcome(page: Page, ctx: dict, timeout: float) -> dict:
         pr = probe_state(page.ws)
         tr = read_test_result(page)
         toast_text = " ".join(list(pr.get("toasts", [])))
-        # 只看“本次新产生”的 success 面板：旧面板可能从上一关/上一次提交
-        # 一直留在页面上，不能因为文本没变就当成本次评测成功。
-        if tr and "success" in str(tr.get("cls", "")) and (
-                tr.get("new") or tr.get("text") != ctx.get("test_result0")):
+        # 只看“本次新产生”的结果面板：旧面板可能从上一关/上一次提交
+        # 一直留在页面上，不能因为文本没变就当成本次结果。
+        tr_is_new = bool(tr and (tr.get("new") or tr.get("text") != ctx.get("test_result0")))
+        if tr_is_new:
+            tr_cls = str(tr.get("cls", ""))
+            tr_txt = str(tr.get("text", ""))
+            if "failer" in tr_cls or "题目结果不匹配" in tr_txt:
+                return {"kind": "fail", "detail": tr_txt[:120]}
+        if tr and "success" in str(tr.get("cls", "")) and tr_is_new:
             has_next = bool(page.ws.eval(
                 "!!([...document.querySelectorAll('a,button')].find(e=>"
                 "(e.innerText||'').trim()==='下一关' && "
@@ -350,6 +355,20 @@ def read_saved_answer(page: Page, st: dict) -> tuple[str | None, str | None, str
             return None, None, (f"编辑器内容像模板或为空（{rec_src}），"
                                 "放弃采集（防止把模板/占位代码写进档案）")
         return "code", code, f"{len(code)} 字符（{src}）"
+    if st.get("fillCount", 0) > 0 and st.get("choiceInputs", 0) == 0:
+        for _ in range(12):
+            try:
+                groups = page.ws.eval_json(r"""
+JSON.stringify([...document.querySelectorAll('.option')].map(g =>
+  [...g.querySelectorAll('textarea')].map(t => t.value)))
+""") or []
+            except cdp.CDPError:
+                groups = []
+            if groups and any(any(str(v or "").strip() for v in g) for g in groups):
+                blanks = sum(len(g) for g in groups)
+                return "fill", groups, f"{len(groups)} 题填空题（{blanks} 空，已采集）"
+            time.sleep(0.5)
+        return None, None, "没有已保存的填空答案"
     if st.get("choiceCount", 0) > 0:
         # 等服务器保存的选项回显
         for _ in range(12):
@@ -392,7 +411,7 @@ def answer_to_toml(kind: str, value) -> str:
                 "answer = '''\n" + text + "\n'''"
             )
         return "\n".join(blocks)
-    if kind == "choice":
+    if kind in ("choice", "fill"):
         return "answer = " + json.dumps(value, ensure_ascii=False)
     text = _clean_code(value)
     if "'''" in text:

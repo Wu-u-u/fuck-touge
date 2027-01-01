@@ -190,12 +190,6 @@ def _enter_chapter_locked(browser: cdp.Browser, classroom: Page, chapter_name: s
         "  请确认浏览器停在课堂-实训作业列表页，且该章状态为“提交中”。")
 
 
-def close_extra_tabs(browser: cdp.Browser, keep_ids: set[str]) -> None:
-    for t in browser.pages():
-        if "/tasks/" in t.get("url", "") and t["id"] not in keep_ids:
-            browser.close_target(t["id"])
-
-
 def wait_index_change(page: Page, old_index: int, timeout: float = 60) -> dict:
     """等待关卡序号变化（用于上一关/下一关/评测后跳转）。"""
     deadline = time.time() + timeout
@@ -296,11 +290,6 @@ def advance_level(page: Page, old_index: int, timeout: float = 60) -> dict:
     return st
 
 
-def status_of(page: Page, text: str) -> str | None:
-    """从页面文本里抓某关的通过状态（详情页表格用）。"""
-    return None
-
-
 def card_progress_js(name: str) -> str:
     """按名字片段找课堂卡片，返回 {done, total, name}（name 为卡片完整标题）。
 
@@ -324,7 +313,21 @@ __CARD_MATCH__
 
 def scrape_status(browser: cdp.Browser, classroom: Page, detail_url: str,
                   expect: int | None = None) -> list[dict]:
-    """打开章节详情页，按顺序返回 [{'name','full','score','status'}, ...]。"""
+    """返回章节关卡状态 [{'name','full','score','status'}, ...]。
+
+    优先走平台只读接口；接口不可用/数量异常时回退到详情页 DOM 抓取。
+    """
+    m_api = re.search(r"/classrooms/[^/]+/shixun_homework/(\d+)/", detail_url or "")
+    if m_api:
+        try:
+            from eduauto import api
+            rows = api.chapter_rows(browser, m_api.group(1))
+            if rows and (not expect or len(rows) >= expect):
+                return rows
+            if rows and expect and len(rows) < expect:
+                log(f"  ! 接口只返回 {len(rows)} 关（预期 {expect}），回退详情页")
+        except Exception:
+            pass
     classroom.ws.call("Page.navigate", {"url": detail_url})
     # 复用标签页时，导航提交前旧表格仍是有效 DOM：先等 URL 真正切到目标详情页。
     # 必须吃 wait_for 的返回值——落地失败时旧表格很可能就是别的章节的，

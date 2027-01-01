@@ -226,7 +226,6 @@ def main() -> None:
                 env = os.environ.copy()
                 env["EDUAUTO_STATE_FILE"] = str(worker_path)
                 env["EDUAUTO_PORT"] = str(port)
-                env["EDUAUTO_BACKEND"] = "cdp"
                 cmd = [sys.executable, str(ENTRY), "worker", str(slot),
                        "--course", args.course]
                 if args.yes:

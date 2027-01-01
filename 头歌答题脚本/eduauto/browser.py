@@ -7,28 +7,11 @@ import subprocess
 import time
 
 import cdp
-from eduauto import backend, status
+from eduauto import status
 from eduauto.backend import BrowserLike, PageSessionLike
 from eduauto.page import Page
 from eduauto.util import die, log
 from eduauto.config import load_state, remember_login, remember_name, update_state
-
-
-def backend_name() -> str:
-    """当前浏览器后端：默认 ``cdp``，只有显式 ``EDUAUTO_BACKEND=playwright`` 才切换。"""
-    return backend.backend_name()
-
-
-def playwright_backend() -> bool:
-    return backend.is_playwright()
-
-
-def warn_unknown_backend() -> None:
-    """未知后端名回退 cdp，并明确提示，避免拼写错误被静默忽略。"""
-    name = backend.unknown_backend()
-    if name:
-        log(f"  ! 未知的 EDUAUTO_BACKEND={name!r}，已回退到默认 cdp"
-            "（可选：cdp / playwright）")
 
 
 def port_alive(port: int) -> bool:
@@ -40,15 +23,7 @@ def port_alive(port: int) -> bool:
 
 
 def stop_browser(port: int, timeout: float = 25) -> bool:
-    """请当前浏览器退出并等待端口释放。
-
-    Playwright 后端接管的是用户共享的 Edge，绝不能通过 ``Browser.close``
-    误杀它；这里直接跳过关闭并返回 False（端口仍在）。
-    """
-    if playwright_backend():
-        log("  ! Playwright 模式不会关闭共享 Edge（已跳过关闭请求）；"
-            "如需切换档案请手动退出 Edge 后重试。")
-        return False
+    """请当前副本浏览器退出并等待端口释放。"""
     try:
         browser = cdp.Browser(port)
         browser.close_browser()
@@ -103,35 +78,8 @@ def connect_browser(port: int, attempts: int = 20) -> cdp.Browser:
     die(f"连不上浏览器调试端口 {port}，请重试或先运行 python3 答题.py browser。")
 
 
-def playwright_port_hint(port: int) -> str:
-    """Playwright 模式连不上调试端口时的统一提示（测试与文档共用措辞）。"""
-    return (
-        f"Playwright 模式需要 Edge 已经启动并开放调试端口 {port}，当前连不上。\n"
-        "  · 不会自动启动浏览器，也不会关闭共享 Edge；\n"
-        "  · 不自动切换档案槽（复用当前运行的 Edge）；\n"
-        "  · 不管理扩展（沿用浏览器里已加载的扩展）。\n"
-        "  请先用 cdp 模式启动一次：EDUAUTO_BACKEND=cdp python3 答题.py browser\n"
-        "  或手动带 --remote-debugging-port 启动 Edge。"
-    )
-
-
 def connect_configured(cfg: dict, attempts: int = 20) -> BrowserLike:
-    """按 ``EDUAUTO_BACKEND`` 连接**已经在运行**的浏览器（不启动、不关闭）。
-
-    默认走 ``connect_browser``（cdp）；Playwright 模式只接管已开放的调试
-    Edge，要求 Edge 已启动，不切槽、不管理扩展。供 ``browser -ls`` 等
-    只读入口使用。
-    """
-    warn_unknown_backend()
-    if playwright_backend():
-        from eduauto import pw_backend
-        port = int(cfg["edge"]["port"])
-        if not port_alive(port):
-            die(playwright_port_hint(port))
-        try:
-            return pw_backend.connect_playwright(cfg)
-        except cdp.CDPError as e:
-            die(f"Playwright 后端连接失败：{e}")
+    """连接**已经在运行**的副本浏览器（不启动、不关闭）。"""
     return connect_browser(int(cfg["edge"]["port"]), attempts=attempts)
 
 
@@ -175,68 +123,8 @@ def close_blank_tabs(browser: BrowserLike) -> None:
                 pass
 
 
-def _ensure_browser_playwright(cfg: dict) -> BrowserLike:
-    """Playwright 模式：只接管已运行的 Edge，不启动、不关闭共享浏览器。"""
-    from eduauto import pw_backend
-
-    port = int(cfg["edge"]["port"])
-    if not port_alive(port):
-        die(playwright_port_hint(port))
-
-    state = load_state()
-    cur = state.get("current") or "1"
-    running = state.get("running")
-    running_profile = state.get("running_profile")
-    cur_profile = os.path.expanduser(str(cfg["edge"]["profile"]))
-    same_profile = bool(running_profile) and \
-        os.path.expanduser(str(running_profile)) == cur_profile
-
-    if running and running != cur:
-        log(f"  ! Playwright 模式不切换档案槽：运行中的浏览器是「{running}」号，"
-            f"当前槽是「{cur}」号；继续复用现有浏览器"
-            "（如需切换请先手动退出 Edge，或用 cdp 模式运行 browser）。")
-    elif running_profile and not same_profile:
-        log("  ! Playwright 模式不关闭共享 Edge：运行中的档案与当前槽不一致，"
-            "继续复用现有浏览器（如需切换请先手动退出 Edge）。")
-    elif not running_profile:
-        log("  · Playwright 模式不启动/不切换档案，直接复用调试端口上的现有 Edge。")
-    else:
-        log(f"  ✓ 复用已打开的浏览器（档案槽「{cur}」）")
-
-    try:
-        browser = pw_backend.connect_playwright(cfg)
-    except cdp.CDPError as e:
-        die(f"Playwright 后端连接失败：{e}")
-
-    # 只有确认「运行中就是当前槽」时才更新状态；槽位不一致时保留原记录，
-    # 避免把实际在用的档案误写成目标槽，影响后续 cdp 模式的判断。
-    if not running and not running_profile:
-        update_state(running=cur, running_profile=cur_profile)
-    elif running == cur and same_profile:
-        update_state(running=cur, running_profile=cur_profile)
-
-    close_blank_tabs(browser)
-    status.attach(browser, cur)
-    ensure_window_size(browser)
-    try:
-        ext = browser.ensure_extension(cfg["edge"]["extension"])
-        if ext:
-            log(f"  ✓ Fuck头歌 已加载（v{ext.get('version', '?')}）")
-    except RuntimeError as e:
-        log(f"  ! {e}（继续运行，脚本会自行兜底跳关）")
-    return browser
-
-
 def ensure_browser(cfg: dict) -> BrowserLike:
-    """按 ``EDUAUTO_BACKEND`` 准备浏览器；默认 cdp，不设置环境变量行为不变。
-
-    · ``cdp``（默认）：可自动启动/关闭/切换副本浏览器，并自动加载扩展；
-    · ``playwright``（显式设置才生效）：只接管已在调试端口上运行的 Edge，
-      不自动启动、不关闭共享 Edge、不自动切换档案槽、不管理扩展。
-    """
-    warn_unknown_backend()
-    if playwright_backend():
-        return _ensure_browser_playwright(cfg)
+    """准备副本浏览器：自动启动/关闭/切换档案槽，并自动加载扩展。"""
     port = int(cfg["edge"]["port"])
     state = load_state()
     cur = state.get("current") or "1"

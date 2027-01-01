@@ -108,6 +108,12 @@ with mock.patch.object(answers, "read_test_result", return_value=new_panel), \
 check("旧 success 面板不当作本次提交", out_old["kind"] == "timeout", repr(out_old))
 check("新 success 面板当作本次提交", out_new["kind"] == "submitted", repr(out_new))
 
+fail_panel = {"cls": "test-result failer", "text": "0 / 93 题目结果不匹配", "new": True}
+with mock.patch.object(answers, "read_test_result", return_value=fail_panel), \
+     mock.patch.object(answers, "probe_state", return_value={"toasts": []}):
+    out_fail = answers.wait_outcome(WaitPage(), wait_ctx, 0.6)
+check("新的 failer 面板判定失败", out_fail["kind"] == "fail", repr(out_fail))
+
 # 自动跳关与脚本兜底同时生效时，不能点两次而跳过中间关卡
 class JumpPage:
     def __init__(self, index, jump_to=None):
