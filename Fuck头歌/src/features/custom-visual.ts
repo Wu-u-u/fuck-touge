@@ -599,6 +599,22 @@ export function createCustomVisual(deps: CustomVisualDeps): CustomVisualControll
 ) {
   background-color: color-mix(in srgb, var(--ft-bg) var(--ft-editor-alpha), transparent) !important;
 }`);
+      // 填空题输入框 / 代码块原本是实色，和周围透明面板割裂；跟随面板透明度
+      rules.push(`html[data-ft-skin][data-ft-bg] :is(
+  input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), textarea, select,
+  .ant-input, .ant-input-affix-wrapper, .el-input__wrapper, .el-textarea__inner
+):not(.monaco-editor *) {
+  background-color: color-mix(in srgb, var(--ft-bg) var(--ft-panel-alpha), transparent) !important;
+}`);
+      rules.push(`html[data-ft-skin][data-ft-bg] :is(
+  pre.prettyprint, [class*="mdBody"] pre, .markdown-body pre, .left-panel pre,
+  [class*="mdBody"] code, .markdown-body code, .left-panel code
+) {
+  background-color: color-mix(in srgb, var(--ft-code-bg) var(--ft-panel-alpha), transparent) !important;
+}`);
+      rules.push(`html[data-ft-skin][data-ft-bg] :is(pre code, pre.prettyprint code) {
+  background-color: transparent !important;
+}`);
     }
 
     return rules.join("\n");

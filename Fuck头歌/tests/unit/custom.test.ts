@@ -272,6 +272,19 @@ describe("custom visual", () => {
     expect(document.getElementById("ft-bg")?.firstElementChild?.tagName).toBe("IMG");
   });
 
+  it("填空题输入框与代码块跟随面板透明度", () => {
+    mount(makeConfig({
+      background: { enabled: true, image: IMG, opacity: .4, panelOpacity: .8, editorOpacity: .7, fit: "cover", fixed: true },
+    }));
+    const css = document.getElementById("ft-custom-visual")!.textContent || "";
+    expect(css).toContain("textarea");
+    expect(css).toContain("pre.prettyprint");
+    expect(css).toContain(".left-panel code");
+    expect(css).toContain(":not(.monaco-editor *)");
+    expect(css).toMatch(/input:not[^{]*\{[^}]*color-mix\(in srgb, var\(--ft-bg\) var\(--ft-panel-alpha\), transparent\)/);
+    expect(css).toMatch(/pre\.prettyprint[^{]*\{[^}]*color-mix\(in srgb, var\(--ft-code-bg\) var\(--ft-panel-alpha\), transparent\)/);
+  });
+
   it("编辑器区域独立透明度：容器透明、Monaco 背景单独 alpha", () => {
     mount(makeConfig({
       background: { enabled: true, image: IMG, opacity: .4, panelOpacity: .8, editorOpacity: .7, fit: "cover", fixed: true },
