@@ -84,7 +84,7 @@ def _build_app():
                 yield Static(
                     "将扫描当前课程未完成关卡，调用 DeepSeek 生成答案，"
                     "直接写入答案档案并自动评测。\n"
-                    "多文件关卡、主观题会跳过；运行前请确认槽位和课程。",
+                    "多文件关卡会跳过；运行前请确认槽位和课程。",
                     id="dialog_text",
                 )
                 with Horizontal(id="dialog_buttons"):

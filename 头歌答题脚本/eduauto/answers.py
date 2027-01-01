@@ -103,8 +103,18 @@ def wait_outcome(page: Page, ctx: dict, timeout: float) -> dict:
             kind = "last" if any(b in ("最后一关", "完成") for b in btns) else "next"
             if not popup_seen_at:
                 popup_seen_at = time.time()
-            # 扩展不在时，弹层会一直留着：1.5 秒后由我们点掉
-            if time.time() - popup_seen_at > 1.5:
+            # 扩展不在时，弹层会一直留着：1.5 秒后由我们点掉。
+            # 扩展已经认领弹层（__ftClicked）时别跟着点：慢加载时两边各点一次
+            # 会连续跳两关，把中间那关整个漏掉。
+            waited = time.time() - popup_seen_at
+            try:
+                claimed = bool(page.ws.eval(
+                    "!![...document.querySelectorAll('.evaluate-result-container')]"
+                    ".find(b=>b.__ftClicked)"
+                ))
+            except cdp.CDPError:
+                claimed = False
+            if waited > (4.0 if claimed else 1.5):
                 page.click_expr(
                     "[...document.querySelectorAll('.evaluate-result-container')]"
                     " .flatMap(b=>[...b.querySelectorAll('a,button,[role=button]')])"

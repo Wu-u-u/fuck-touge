@@ -108,5 +108,43 @@ with mock.patch.object(answers, "read_test_result", return_value=new_panel), \
 check("旧 success 面板不当作本次提交", out_old["kind"] == "timeout", repr(out_old))
 check("新 success 面板当作本次提交", out_new["kind"] == "submitted", repr(out_new))
 
+# 自动跳关与脚本兜底同时生效时，不能点两次而跳过中间关卡
+class JumpPage:
+    def __init__(self, index, jump_to=None):
+        self.index = index
+        self.jump_to = jump_to
+        self.clicks = []
+
+    def state(self):
+        return {"index": self.index, "ready": "complete"}
+
+    def wait_level(self, want_index=None, timeout=30, need_editor=None):
+        return dict(self.state())
+
+    def click_toolbar(self, label):
+        self.clicks.append(label)
+        if label == "下一关":
+            self.index = self.jump_to or self.index + 1
+        elif label == "上一关" and self.index > 1:
+            self.index -= 1
+        return True
+
+
+_old_ws_sleep = flows.time.sleep
+flows.time.sleep = lambda *_: None
+try:
+    p = JumpPage(index=2)                      # 插件已跳到第2关，脚本超时后再调 advance_level(1)
+    st = flows.advance_level(p, 1)
+    check("已在下一关时不再点「下一关」", st.get("index") == 2 and not p.clicks,
+          f"{st} clicks={p.clicks}")
+
+    p2 = JumpPage(index=1, jump_to=3)          # 双跳：1→3，应自动退回第2关
+    st2 = flows.advance_level(p2, 1)
+    check("一次跳两关会退回漏掉的下一关",
+          st2.get("index") == 2 and p2.clicks == ["下一关", "上一关"],
+          f"{st2} clicks={p2.clicks}")
+finally:
+    flows.time.sleep = _old_ws_sleep
+
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

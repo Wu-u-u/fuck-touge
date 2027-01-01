@@ -215,12 +215,35 @@ def _click_toolbar_and_wait(page: Page, label: str, old_index: int,
     """点工具栏按钮并等待关卡变化；页面刚加载时点击可能不生效，自动重试。"""
     st = page.state()
     for i in range(attempts):
+        # 插件/平台可能已经把页面跳到下一关了（加载慢时 wait_index_change
+        # 先超时）；已经在别的关就绝不能把「下一关」再点一次，否则跳两关漏题。
+        try:
+            st = page.state()
+        except cdp.CDPError:
+            pass
+        if st.get("index") and st.get("index") != old_index:
+            return st
         if page.click_toolbar(label):
             st = wait_index_change(page, old_index, timeout=per)
             if st.get("index") != old_index:
                 return st
         time.sleep(1)
         st = page.wait_level(want_index=old_index, timeout=10)
+    return st
+
+
+def rewind_to_index(page: Page, target: int, timeout: float = 60) -> dict:
+    """点「上一关」回到指定关卡（一次跳过头时兜底），返回最终状态。"""
+    st = page.state()
+    for _ in range(20):
+        cur = st.get("index") or 0
+        if not cur or cur <= target:
+            break
+        st = _click_toolbar_and_wait(page, "上一关", cur)
+        if (st.get("index") or 0) >= cur:
+            break
+    if (st.get("index") or 0) != target:
+        st = page.wait_level(want_index=target, timeout=timeout)
     return st
 
 
@@ -244,8 +267,18 @@ def rewind_to_first(page: Page, timeout: float = 60) -> tuple[dict, bool]:
 def advance_level(page: Page, old_index: int, timeout: float = 60) -> dict:
     """点工具栏「下一关」，等待关卡变化（带重试）。"""
     st = _click_toolbar_and_wait(page, "下一关", old_index)
-    if st.get("index") != old_index:
+    idx = st.get("index") or 0
+    if idx == old_index + 1:
         return st
+    if idx > old_index + 1:
+        # 平台/插件和脚本都点了「下一关」会一次跳两关，漏掉中间那关；
+        # 退回原本的下一关继续作答，避免整章跑完才在章末复核发现漏题。
+        log(f"  ! 一次跳过了多关（当前第{idx}关），退回第{old_index + 1}关…")
+        return rewind_to_index(page, old_index + 1, timeout=timeout)
+    if idx:
+        return st
+    if idx == 0:
+        return st                     # 页面正在跳转/状态读不到，不要补点第二次
     # 兜底：工具栏是普通 <a href>，后台标签/页面重渲染时真实鼠标点击可能丢；
     # 直接导航到 href，避免「评测已通过但进不了下一关」。
     try:

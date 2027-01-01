@@ -8,7 +8,7 @@
 ### 当前对话（脚本侧）
 
 - `eduauto/status.py`：状态发布器、heartbeat、日志 ring buffer。
-- `flows.py` / 入口命令：在 run / harvest / subjective / cd 时发布状态。
+- `flows.py` / 入口命令：在 run / harvest / cd 时发布状态。
 - 脚本侧测试。
 - 不修改 `Fuck头歌/src/popup/*` 和 `Fuck头歌/src/content/bridge.ts`。
 
@@ -66,7 +66,7 @@ error     红色
 
 没有状态、或 `Date.now() - updatedAt > 10310` 且状态不是明确的 stopped：红色「刷题脚本未执行」。
 
-- 只有 `run` / `harvest` / `subjective` 算 `running`。
+- 只有 `run` / `harvest` 算 `running`。
 - `cd` / `browser` 算 `waiting`。
 - 脚本正常退出主动写 `stopped`。
 - 进程被杀/崩溃时没有 `stopped`，10.31 秒后 red。

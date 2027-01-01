@@ -46,8 +46,6 @@ if not answers_dir.is_absolute():
 
 courses = []
 for f in sorted(answers_dir.glob('*.toml')):
-    if f.name.endswith('-subjective.toml'):
-        continue
     m = re.match(r'(.+)-([A-Za-z0-9]+)\.toml$', f.name)
     if m:
         courses.append({'name': m.group(1), 'id': m.group(2)})
@@ -87,7 +85,7 @@ def collect(ws, sel):
     out, seen = [], set()
     last_first = ''
     for _ in range(30):
-        cards = ws.eval_json(r"""JSON.stringify([...document.querySelectorAll('[class*="%s"]')].map(e=>{const a=e.querySelector('a[href*="common_homework"]');return (e.innerText||'').replace(/\n/g,' | ')+'\u0001'+((a&&a.getAttribute('href'))||'')}))""" % sel)
+        cards = ws.eval_json(r"""JSON.stringify([...document.querySelectorAll('[class*="%s"]')].map(e=>(e.innerText||'').replace(/\n/g,' | ')))""" % sel)
         first = cards[0] if cards else ''
         if cards and first == last_first and out:
             time.sleep(1.0)      # 还没换页，再等一次
@@ -115,117 +113,43 @@ def pairs(card):
 
 
 
-def check_subjective(cid):
-    """按 <课程>-subjective.toml 逐条打开详情页，读“作品状态”。
-
-    返回 [(状态, 文本)]：只返回未按时提交/已批阅的条目。
-    """
-    import tomllib
-    out = []
-    f = None
-    for cand in answers_dir.glob('*-subjective.toml'):
-        if f'-{cid}-subjective.toml' in cand.name:
-            f = cand; break
-    if f is None:
-        return None
-    try:
-        data = tomllib.load(open(f, 'rb'))
-    except Exception:
-        return None
-    attempts = (load_state().get('subjective_attempts') or {})
-    for e in data.get('subjective', []):
-        url = str(e.get('post_url') or '')
-        if not url:
-            continue
-        key = f"{cid}:{e.get('homework_id')}"
-        if key in attempts:
-            continue          # 脚本提交过，直接算已交
-        detail = url.replace('/post', '/detail')
-        td = wsd = None
-        try:
-            td = b.create_target(detail); wsd = b.attach(td)
-            body = ''
-            for _ in range(10):
-                time.sleep(2)
-                body = wsd.eval("document.body.innerText") or ''
-                if '作品状态' in body:
-                    break
-            if '按时提交' in body or '已批阅' in body or '已提交' in body:
-                continue
-            if '作品状态' not in body:
-                out.append(('检查失败', f"{e.get('name','')} | 详情页未加载 | {detail}"))
-                continue
-            state = '未提交' if ('未提交' in body or '提交作品' in body) else '状态未知'
-            out.append((state, f"{e.get('name','')} | 截止/状态见详情 | {detail}"))
-        except Exception:
-            out.append(('检查失败', f"{e.get('name','')} | {detail}"))
-        finally:
-            if wsd is not None:
-                try: wsd.close()
-                except Exception: pass
-            if td is not None:
-                try: b.close_target(td['id'])
-                except Exception: pass
-    return out
-
 todo = 0
 fail = 0
 skip = 0
 for c in courses:
     cid, name = c['id'], c['name']
     lines = []
-    subj = check_subjective(cid)
-    if subj is not None:
-        for state, text in subj:
-            if state == '检查失败':
-                fail += 1
-                print(f'\n【{name}】{cid}\n  · [错误] 作业：{text}')
-                continue
-            lines.append(('作业/' + state, text))
-        subj = [] if subj is not None else None
-    for sel, kind in (('listItem', '实训'), ('listContainer', '作业')):
-        if kind == '作业' and subj is not None:
+    t = ws = None
+    try:
+        t, ws, _, err = open_list(cid, 'shixun_homework')
+        if err == 'EMPTY':
             continue
-        t = ws = None
-        try:
-            t, ws, _, err = open_list(cid, 'shixun_homework' if sel == 'listItem' else 'common_homework')
-            if err == 'EMPTY':
-                continue
-            if err:
-                fail += 1
-                print(f'\n【{name}】{cid}\n  · [错误] {kind}：{err}')
-                continue
-            for card in collect(ws, sel):
-                if sel == 'listItem':
-                    p = pairs(card)
-                    if not p:
-                        skip += 1
-                        continue
-                    if all(a >= b2 for a, b2 in p):
-                        continue
-                    lines.append((kind, card))
-                else:
-                    text = card
-                    if '补交中' in text or '已开启补交' in text:
-                        lines.append((kind + '/可补交', text))
-                    elif '提交中' in text:
-                        lines.append((kind + '/窗口内(提交状态未知)', text))
-                    elif '已截止' in text and '查看作品' not in text:
-                        lines.append((kind + '/已截止', text))
-        except Exception as e:
+        if err:
             fail += 1
-            print(f'\n【{name}】\n  · [错误] {kind}：{type(e).__name__}: {e}')
-        finally:
-            if ws is not None:
-                try:
-                    ws.close()
-                except Exception:
-                    pass
-            if t is not None:
-                try:
-                    b.close_target(t['id'])
-                except Exception:
-                    pass
+            print(f'\n【{name}】{cid}\n  · [错误] 实训：{err}')
+            continue
+        for card in collect(ws, 'listItem'):
+            p = pairs(card)
+            if not p:
+                skip += 1
+                continue
+            if all(a >= b2 for a, b2 in p):
+                continue
+            lines.append(('实训', card))
+    except Exception as e:
+        fail += 1
+        print(f'\n【{name}】\n  · [错误] 实训：{type(e).__name__}: {e}')
+    finally:
+        if ws is not None:
+            try:
+                ws.close()
+            except Exception:
+                pass
+        if t is not None:
+            try:
+                b.close_target(t['id'])
+            except Exception:
+                pass
     if lines:
         print(f'\n【{name}】{cid}')
         for kind, card in lines:

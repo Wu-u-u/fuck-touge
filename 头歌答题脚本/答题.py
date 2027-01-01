@@ -38,7 +38,7 @@ from eduauto.browser import (
 )
 from eduauto.config import (SLOT_RE, apply_current_profile, load_config, load_state,
                             remember_course_order, remember_name, setup_slot)
-from eduauto.flows import cmd_cd, cmd_harvest, cmd_run, cmd_scan_retired, cmd_subjective
+from eduauto.flows import cmd_cd, cmd_harvest, cmd_run, cmd_scan_retired
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -119,21 +119,15 @@ def main() -> None:
     add_chapter_args(p_worker)
     p_worker.add_argument("-y", "--yes", action="store_true")
     p_worker.add_argument("--ai", action="store_true")
-    p_worker.add_argument("--keep-going", action="store_true", help="单章失败后继续后续章节")
     p_worker.add_argument("--login-timeout", type=float, default=90)
     p_run = sub.add_parser("run", help="按答案档案自动答题（开跑前会列出每关答案状态）")
     add_chapter_args(p_run)
     p_run.add_argument("-y", "--yes", action="store_true", help="不询问直接开始")
     p_run.add_argument("--ai", action="store_true", help="空答案时让 AI 读取题面并写入档案（仍会评测）")
-    p_run.add_argument("--keep-going", action="store_true", help="单章失败后继续后续章节，最后仍返回 2")
     p_run.add_argument(
         "-b", "--batch", nargs="+", type=int, metavar="槽位",
         help="批量槽位：用当前槽位的当前课程，依次切换到这些槽位跑同一门课，例如 -b 1 2 3",
     )
-    p_subj = sub.add_parser("subjective", help="主观题作业：扫描题目、填写纯文本答案并提交作品")
-    p_subj.add_argument("subj_action", choices=["harvest", "run", "ls"],
-                        help="harvest=扫描题目；run=提交答案；ls=查看主观题档案")
-    p_subj.add_argument("names", nargs="*", help="只处理指定主观题（名称片段）")
     p_ai = sub.add_parser("ai", help="生成 AI 答案草稿（不自动提交）")
     p_ai.add_argument("prompt", nargs="*", help="题目文本；省略则从 stdin 读取")
     p_ai.add_argument("--kind", choices=["code", "choice"], default="code",
@@ -182,8 +176,6 @@ def main() -> None:
     elif args.cmd == "worker":
         from eduauto.flows import cmd_worker
         cmd_worker(args, cfg)
-    elif args.cmd == "subjective":
-        cmd_subjective(args, cfg)
     elif args.cmd == "ai":
         if not args.prompt:
             args.prompt = [sys.stdin.read()]

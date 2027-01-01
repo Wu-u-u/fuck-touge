@@ -12,7 +12,7 @@ import time
 import cdp
 from eduauto import status as script_status
 from eduauto.page import Page
-from eduauto.archive import (Chapter, find_level, load_answers, sync_chapter_name,
+from eduauto.archive import (Chapter, cn_to_int, find_level, load_answers, sync_chapter_name,
                              write_back_answers, write_scan_skeleton)
 from eduauto.util import die, fmt_secs, log, norm
 from eduauto.answers import (answer_to_toml, mark_test_result, read_editor_code,
@@ -23,9 +23,8 @@ from eduauto.config import load_course_order, load_state, remember_course_order,
 from eduauto.course import (choose_course, current_course, ensure_answers_file,
                             find_answers_file, list_courses, open_course_list, select_course)
 from eduauto.code import answer_choice, choice_letters, close_file_menu, list_code_files, set_code, write_files
-from eduauto.workspace import ChapterEnterError, advance_level, card_progress_js, enter_chapter, is_passed_row, rewind_to_first, row_at, scrape_status, wait_index_change, _ENTER_LOCK
-from eduauto.subjective import (harvest_subjective, load_subjective, run_subjective,
-                                sidecar_path)
+from eduauto.workspace import ChapterEnterError, advance_level, card_progress_js, enter_chapter, is_passed_row, rewind_to_first, rewind_to_index, row_at, scrape_status, wait_index_change, _ENTER_LOCK
+
 
 class ChapterIncomplete(RuntimeError):
     """本章缺答案/档案不完整；跳过本章，不终止整轮。"""
@@ -49,13 +48,22 @@ def _mark_failure(stats: dict, kind: str) -> None:
     stats.setdefault("failure_kind", kind)
 
 
+def _chapter_norm(s: str) -> str:
+    """章节名匹配键：空白归一化，并把「第六章」视作「第6章」。"""
+    def repl(m):
+        n = cn_to_int(m.group(1))
+        return f"第{n}章" if n is not None else m.group(0)
+    return re.sub(r"第([零一二两三四五六七八九十]+)章", repl, norm(s))
+
+
 def _book_matches(chapters, name: str) -> list:
     """返回与卡片名匹配的档案章节：完全相等优先，其次双向子串。"""
-    n = norm(name)
-    exact = [c for c in chapters if norm(c.name) == n]
+    n = _chapter_norm(name)
+    exact = [c for c in chapters if _chapter_norm(c.name) == n]
     if exact:
         return exact
-    return [c for c in chapters if n and (n in norm(c.name) or norm(c.name) in n)]
+    return [c for c in chapters
+            if n and (n in _chapter_norm(c.name) or _chapter_norm(c.name) in n)]
 
 
 def _book_lookup(chapters, name: str):
@@ -329,17 +337,18 @@ def cmd_harvest(args, cfg: dict) -> None:
 
     if args.chapter:
         targets = [{"name": ch.name, "ch": ch, "card": None} for ch in (todo or [])]
-        covered = {norm(t["name"]) for t in targets}
+        covered = {_chapter_norm(t["name"]) for t in targets}
 
         def _in_archive(pat: str) -> bool:
-            pn = norm(pat)
-            return any(pn and (pn in norm(c.name) or norm(c.name) in pn) for c in chapters)
+            pn = _chapter_norm(pat)
+            return any(pn and (pn in _chapter_norm(c.name)
+                               or _chapter_norm(c.name) in pn) for c in chapters)
 
         unmatched = [pat for pat in args.chapter if not _in_archive(pat)]
         if unmatched:
             classroom = classroom_page(browser, cfg, old=classroom, url=course.classroom)
             for card in list_classroom_cards(classroom, all_pages=True):
-                cn = norm(card["name"])
+                cn = _chapter_norm(card["name"])
                 if cn in covered:
                     continue
                 hits = _book_matches(chapters, card["name"])
@@ -348,7 +357,7 @@ def cmd_harvest(args, cfg: dict) -> None:
                     continue
                 if hits:
                     continue
-                if any(norm(x) in norm(card["name"]) or norm(card["name"]) in norm(x)
+                if any(_chapter_norm(x) in cn or cn in _chapter_norm(x)
                        for x in unmatched):
                     targets.append({"name": card["name"], "ch": None, "card": card})
                     covered.add(cn)
@@ -970,7 +979,7 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
             # next：先给插件/平台一点时间（插件只在庆祝弹层出现时跳，
             # 选择题的新 UI 通常只给提交面板），没动再走脚本兜底。
             if outcome.get("submitted_panel"):
-                nxt = wait_index_change(page, idx, timeout=3.5)
+                nxt = wait_index_change(page, idx, timeout=6.0)
                 if nxt.get("index") in (0, idx):
                     nxt = advance_level(page, idx)
             else:
@@ -980,6 +989,9 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     nxt = advance_level(page, idx)
             if nxt.get("index") == idx:
                 die(f"第{idx}关评测已通过，但页面无法进入下一关，已暂停。")
+            if (nxt.get("index") or 0) > idx + 1:
+                log(f"  ! 页面跳过了第{idx + 1}关（当前第{nxt['index']}关），退回处理…")
+                nxt = rewind_to_index(page, idx + 1, timeout=30)
             st = nxt
             log(f"    （本关用时 {time.time() - t_level:.1f} 秒）")
         # 「提交成功」不等于满分：选择题可能是部分分。章末回详情页复核一次，
@@ -1044,8 +1056,8 @@ def resolve_chapter_args(chapters: list[Chapter], patterns: list[str],
     picked: dict[str, Chapter] = {}
     missing: list[str] = []
     for pat in patterns:
-        pn = norm(pat)
-        hits = [c for c in chapters if pn and pn in norm(c.name)]
+        pn = _chapter_norm(pat)
+        hits = [c for c in chapters if pn and pn in _chapter_norm(c.name)]
         if not hits:
             missing.append(pat)
             continue
@@ -1113,31 +1125,6 @@ def cmd_cd(args, cfg: dict) -> None:
         browser.close_target(page.target["id"])
     log(f"✓ 已进入课程：{course.name}（{course.code}）")
     log(f"  课程页：{target.get('url') or course.classroom}")
-
-
-def cmd_subjective(args, cfg: dict) -> None:
-    """主观题：harvest 扫描题目，run 提交纯文本答案，ls 查看。"""
-    browser = ensure_browser(cfg)
-    course = current_course(browser, cfg)
-    if course is None:
-        die("没有当前课程：先 python3 答题.py cd -ls，再 python3 答题.py cd 序号/课程名")
-    script_status.set_context(course=course.name)
-    if args.subj_action in ("harvest", "run"):
-        script_status.set_state("running", "主观题作业")
-    if args.subj_action == "ls":
-        path = sidecar_path(course)
-        entries = load_subjective(path)
-        log(f"主观题档案：{path}")
-        for e in entries:
-            log(f"  {e.name}  [{e.homework_id}]  答案 {len(e.answer)} 字符")
-        return
-    if args.subj_action == "harvest":
-        path = harvest_subjective(browser, cfg, course)
-        log(f"✓ 主观题扫描完成：{path}")
-        return
-    code = run_subjective(browser, cfg, course, list(args.names or []))
-    if code:
-        sys.exit(code)
 
 
 def _run_selected_course(args, cfg: dict, browser, course) -> int:
@@ -1286,7 +1273,6 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
     if len(todo) > 1:
         start_preload(1)
 
-    keep_going = bool(getattr(args, "keep_going", False))
     abort_code = 0
     for i, ch in enumerate(todo):
         t = preload_threads.pop(i, None)
@@ -1321,12 +1307,12 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
             s.setdefault("failure_kind", "exception")
             s["aborted"] = True
             results[ch.name] = s
-            if keep_going and not isinstance(e, KeyboardInterrupt):
-                log("  → --keep-going：继续后续章节")
+            if not isinstance(e, KeyboardInterrupt):
+                log("  → 继续后续章节")
                 if i + 2 < len(todo):
                     start_preload(i + 2)
                 continue
-            abort_code = e.code if isinstance(e, SystemExit) and e.code else 2
+            abort_code = 2
             break
         if i + 2 < len(todo):
             start_preload(i + 2)

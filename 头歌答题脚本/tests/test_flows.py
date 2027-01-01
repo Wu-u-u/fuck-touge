@@ -44,7 +44,7 @@ CFG = {"edge": {"courses": "http://example"},
        "run": {"answers_dir": "unused", "eval_timeout": 1, "level_timeout": 1}}
 
 
-def run_case(proc, rows=None):
+def run_case(proc, rows=None, args=None):
     ch = Chapter({"name": "测试章", "homework_id": "123",
                   "levels": [{"name": "L1", "answer": "A", "type": "choice"}]})
     saved = {}
@@ -67,7 +67,7 @@ def run_case(proc, rows=None):
     try:
         with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
             try:
-                flows.cmd_run(Args(), CFG)
+                flows.cmd_run(args or Args(), CFG)
             except SystemExit as e:
                 code = e.code
     finally:
@@ -114,8 +114,9 @@ def soft_fail(*a, **k):
 
 
 code, out = run_case(abort)
-check("run 中止仍打印汇总", code == 2 and "汇总" in out and "已中止" in out
-      and "失败 1 关" in out, f"code={code}")
+check("run 单章异常默认继续并打印汇总",
+      code == 2 and "汇总" in out and "失败 1 关" in out
+      and "继续后续章节" in out and "完成（有 1 章失败" in out, f"code={code} out={out}")
 def runtime_error(*a, **k):
     raise RuntimeError("下拉收不起来")
 
@@ -133,8 +134,9 @@ check("run 捕获 Ctrl+C 并汇总", code == 2 and "汇总" in out
       and "用户中断" in out and "已中止" in out, f"code={code}")
 
 code, out = run_case(runtime_error)
-check("run 捕获 RuntimeError 并汇总", code == 2 and "汇总" in out
-      and "章节中止" in out and "已中止" in out, f"code={code}")
+check("run 捕获 RuntimeError 后继续并汇总",
+      code == 2 and "汇总" in out and "章节中止" in out
+      and "继续后续章节" in out and "完成（有 1 章失败" in out, f"code={code} out={out}")
 
 code, out = run_case(ok)
 check("run 成功正常汇总", code == 0 and "汇总" in out and "完成" in out
@@ -197,8 +199,8 @@ def run_real_die_case():
 
 
 code, out = run_real_die_case()
-check("中止保留部分统计：已作答 1 关可见",
-      code == 2 and "已中止" in out and "第1关评测已通过，但页面无法进入下一关" in out
+check("异常后保留部分统计：已作答 1 关可见",
+      code == 2 and "完成（有 1 章失败" in out and "第1关评测已通过，但页面无法进入下一关" in out
       and "测试章：作答 1 关，跳过 0 关，失败 1 关" in out,
       f"code={code} out={out}")
 
@@ -580,10 +582,7 @@ check("缺答案章跳过但继续后续章",
       and "缺答案章" in _missing_out and "后续章" in _missing_out,
       f"code={_missing_code} events={_missing_events} out={_missing_out}")
 
-# keep-going：第一帧失败后仍执行后续章节
-class KeepArgs(Args):
-    keep_going = True
-
+# 单章异常后仍执行后续章节
 _keep_chs = [
     Chapter({"name": "失败章", "homework_id": "1",
              "levels": [{"name": "L1", "answer": "A", "type": "choice"}]}),
@@ -617,16 +616,23 @@ try:
     _keep_buf = io.StringIO()
     with contextlib.redirect_stdout(_keep_buf):
         _keep_code = flows._run_selected_course(
-            KeepArgs(), CFG, FakeBrowser(),
+            Args(), CFG, FakeBrowser(),
             Course("测试课程", "TEST", "http://example", Path("unused.toml")))
 finally:
     for _name, _value in _saved_keep.items():
         setattr(flows, _name, _value)
 _keep_out = _keep_buf.getvalue()
-check("--keep-going 在单章失败后继续后续章",
+check("单章失败后默认继续后续章",
       _keep_code == 2 and _keep_events == ["失败章", "后续章"]
       and "继续后续章节" in _keep_out,
       f"code={_keep_code} events={_keep_events} out={_keep_out}")
+
+_cn_chs = [Chapter({"name": "【离散数学（2026秋）】第6章 代数结构", "homework_id": "1",
+                    "levels": []})]
+_cn_hits = flows.resolve_chapter_args(_cn_chs, ["第六章"], strict=False)
+check("章节匹配「第六章」等价「第6章」",
+      [c.name for c in _cn_hits] == ["【离散数学（2026秋）】第6章 代数结构"],
+      f"hits={[c.name for c in _cn_hits]}")
 
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
