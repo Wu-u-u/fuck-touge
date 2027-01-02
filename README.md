@@ -23,10 +23,6 @@
 | 答案档案 | TOML / JSON | 按课程存放标准答案、选题答案与运行状态 |
 | 文档 | Markdown / 纯文本 | 使用教程、实现档案、更新记录 |
 
-项目里没有 C/C++ 源码，也不需要本机编译器：数据结构题的 C++ 答案只是存在 TOML 里的**字符串**，由头歌平台编译评测。
-
-> GitHub 的语言占比按仓库文件**字节数**自动统计，当前约为 Python 63%、TypeScript 32%、CSS 3%、HTML 1.4%、JavaScript 0.5%。仓库卡片上只显示占比最高的那一种，所以卡片标签写的是 Python；完整分布看右侧 **Languages** 条形图。
-
 ---
 
 ## 目录结构
@@ -115,15 +111,18 @@ python3 答题.py run -y -b 1 2 3    # 用当前课程，依次在 1/2/3 号槽�
 - 脚本使用教程：[头歌答题脚本/使用教程.txt](头歌答题脚本/使用教程.txt)
 - 更新记录：[项目详细/更新记录.md](项目详细/更新记录.md)、[头歌答题脚本/更新记录.md](头歌答题脚本/更新记录.md)
 
-## 贡献者
+## 维护者与贡献者
 
 <table>
   <tr>
     <td align="center" width="140">
-      <a href="https://github.com/Wu-u-u"><img src="https://avatars.githubusercontent.com/u/245545308?v=4" width="64" alt="Wu-u-u" /><br /><b>Wu-u-u</b></a><br /><sub>项目作者 / 需求与测试</sub>
+      <a href="https://github.com/Wu-u-u"><img src="https://avatars.githubusercontent.com/u/245545308?v=4" width="64" alt="Wu-u-u" /><br /><b>Wu-u-u</b></a><br /><sub>项目作者与维护者 / 需求与测试</sub>
     </td>
     <td align="center" width="140">
       <a href="https://github.com/deepseek-ai"><img src="https://avatars.githubusercontent.com/u/148330874?v=4" width="64" alt="DeepSeek" /><br /><b>DeepSeek</b></a><br /><sub>AI 结对开发 / 编码与文档</sub>
+    </td>
+    <td align="center" width="140">
+      <a href="https://openai.com/codex/"><img src="https://github.com/openai.png" width="64" alt="OpenAI Codex" /><br /><b>OpenAI Codex</b></a><br /><sub>AI 维护助手 / 代码审阅与文档</sub>
     </td>
   </tr>
 </table>
