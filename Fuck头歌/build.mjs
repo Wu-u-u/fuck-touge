@@ -67,6 +67,8 @@ for (const name of ["icon16.png", "icon48.png", "icon128.png"]) {
 }
 cpSync(join(root, "src/assets/fonts"), join(dist, "fonts"), { recursive: true });
 
+cpSync(join(root, "..", "LICENSE"), join(dist, "LICENSE"));
+
 console.log("构建完成 →", dist);
 
 if (process.argv.includes("--zip")) {

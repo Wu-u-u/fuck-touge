@@ -9,7 +9,7 @@
 
 脚本还提供 DeepSeek AI 自动补空答案（run --ai，直接写档案并评测）、Textual TUI、本地只读状态面板、popup 状态/日志。
 
-仅供学习交流，**禁止倒卖与盈利**。使用本工具产生的一切后果由使用者自负。
+仅供学习交流，**请遵守[非商业许可](LICENSE)**。使用本工具产生的一切后果由使用者自负。
 
 ---
 
@@ -76,9 +76,9 @@
 
 **限制**：只处理视频页课中弹题，不进入考试/作业；单/多选弹题按“先选一个 → 平台回显正确答案 → 再改选”的流程处理；速度/清晰度优先走播放器原生菜单，菜单不可用时保持原速并提示，不再直接改 `video.playbackRate` 造成 UI 不一致。`debugger` 调试条是 Edge 的安全提示；现在只在真实点击时短暂出现（约 1.5 秒后自动 detach），关闭「启动自动化」会立即消失。真实页面首次使用建议先用一节小课验证。
 
-### 权限与开源
+### 权限与源码
 
-- 项目完全开源（MIT），源码可审计；
+- 项目源码公开（PolyForm Noncommercial 1.0.0），源码可审计；
 - `debugger` 权限只用于用户启用智慧树自动化后，在 `*.zhihuishu.com` 视频页发送浏览器认可的鼠标事件，避免被智慧树判定为“异常脚本”；
 - 不读取/上传账号、题库、页面内容；停止或离开视频页立即 detach；
 - Chrome/Edge 要求 `debugger` 必须在安装时声明（不能做成可选权限），因此所有用户都会看到权限提示；代码中只 attach 智慧树视频页。
@@ -129,10 +129,12 @@ python3 答题.py run -y -b 1 2 3    # 用当前课程，依次在 1/2/3 号槽�
 
 ## 免责声明
 
-- 本项目仅用于学习交流，**禁止倒卖与盈利**；
+- 本项目仅用于学习交流，**请遵守[非商业许可](LICENSE)**；
 - 不提供绕过考试监考等功能；请遵守学校与平台的相关规定；
 - 平台改版可能导致功能失效，欢迎 Issue 反馈。
 
 ## License
 
-代码采用 MIT 协议；`Fuck头歌/src/assets/fonts/` 下的 Maple Mono 字体遵循其自身 OFL 协议（构建后位于 `dist/fonts/LICENSE.txt`）。
+自本次许可变更起，项目自有代码采用 [PolyForm Noncommercial 1.0.0](LICENSE)。此前按 MIT 发布的版本仍适用原许可。再分发时须附许可全文或[官方链接](https://polyformproject.org/licenses/noncommercial/1.0.0)，并保留所有 `Required Notice:` 声明。
+
+`Fuck头歌/src/assets/fonts/` 下的 Maple Mono 字体遵循其自身 OFL 协议（构建后位于 `dist/fonts/LICENSE.txt`）。
