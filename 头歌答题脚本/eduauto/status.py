@@ -192,7 +192,7 @@ class StatusPublisher:
         self._rust = None
 
     def _write_file(self, payload: dict) -> None:
-        """给 TUI/调试用的本地状态快照；不影响浏览器桥。"""
+        """给 只读面板/调试用的本地状态快照；不影响浏览器桥。"""
         rust = self._rust
         if rust is not None and rust.poll() is None:
             try:

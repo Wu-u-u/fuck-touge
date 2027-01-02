@@ -7,7 +7,7 @@
 | **Fuck头歌** | Edge / Chromium 浏览器扩展（MV3，TypeScript + esbuild） | 头歌：粘贴/复制、自动下一关、编辑器美化、壁纸；智慧树：1.25x、自动连播、课中弹题（使用 `debugger` 真实点击） |
 | **头歌答题脚本** | Python 半自动答题器（只用标准库 CDP） | 按「标准答案档案」自动填答案、点评测；接口优先读取进度，失败回退 DOM；支持代码题/选择题/填空题、多账号档案槽 |
 
-脚本还提供 DeepSeek AI 自动补空答案（run --ai，直接写档案并评测）、Textual TUI、本地只读状态面板、popup 状态/日志。
+脚本还提供 本地只读状态面板、popup 状态/日志。
 
 仅供学习交流，**请遵守[非商业许可](LICENSE)**。使用本工具产生的一切后果由使用者自负。
 
@@ -86,10 +86,6 @@
 ### 二、自动答题脚本
 
 ```bash
-# 可选 Textual TUI 控制台
-uv run --with textual python 头歌答题脚本/tui.py
-
-# 传统 CLI
 cd 头歌答题脚本
 python3 答题.py browser 1          # 启动/切换到 1 号档案（按自己的槽位改）
 python3 答题.py cd                 # 列出课程和序号

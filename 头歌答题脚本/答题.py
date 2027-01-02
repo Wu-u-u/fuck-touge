@@ -30,7 +30,6 @@ import atexit
 import sys
 
 from eduauto import status
-from eduauto.ai import cmd_ai
 from eduauto.util import die, log
 from eduauto.browser import (
     classroom_page, connect_configured, ensure_browser,
@@ -113,22 +112,14 @@ def main() -> None:
     p_worker.add_argument("--course", required=True)
     add_chapter_args(p_worker)
     p_worker.add_argument("-y", "--yes", action="store_true")
-    p_worker.add_argument("--ai", action="store_true")
     p_worker.add_argument("--login-timeout", type=float, default=90)
     p_run = sub.add_parser("run", help="按答案档案自动答题（开跑前会列出每关答案状态）")
     add_chapter_args(p_run)
     p_run.add_argument("-y", "--yes", action="store_true", help="不询问直接开始")
-    p_run.add_argument("--ai", action="store_true", help="空答案时让 AI 读取题面并写入档案（仍会评测）")
     p_run.add_argument(
         "-b", "--batch", nargs="+", type=int, metavar="槽位",
         help="批量槽位：用当前槽位的当前课程，依次切换到这些槽位跑同一门课，例如 -b 1 2 3",
     )
-    p_ai = sub.add_parser("ai", help="生成 AI 答案草稿（不自动提交）")
-    p_ai.add_argument("prompt", nargs="*", help="题目文本；省略则从 stdin 读取")
-    p_ai.add_argument("--kind", choices=["code", "choice"], default="code",
-                      help="code=代码草稿，choice=选项字母草稿")
-    p_ai.add_argument("--context", default="", help="补充上下文，例如平台题目说明")
-    p_ai.add_argument("--out", default="", help="可选：把草稿保存到文件（不会写档案/提交）")
 
     args = ap.parse_args()
     if hasattr(args, "chapters"):
@@ -169,10 +160,6 @@ def main() -> None:
     elif args.cmd == "worker":
         from eduauto.flows import cmd_worker
         cmd_worker(args, cfg)
-    elif args.cmd == "ai":
-        if not args.prompt:
-            args.prompt = [sys.stdin.read()]
-        cmd_ai(args, cfg)
 
 
 if __name__ == "__main__":

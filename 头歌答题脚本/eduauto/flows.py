@@ -15,9 +15,8 @@ from eduauto.page import Page
 from eduauto.archive import (Chapter, cn_to_int, find_level, load_answers, sync_chapter_name,
                              write_back_answers, write_scan_skeleton)
 from eduauto.util import die, fmt_secs, log, norm
-from eduauto.answers import (answer_to_toml, mark_test_result, read_editor_code,
+from eduauto.answers import (answer_to_toml, mark_test_result,
                             read_saved_answer, read_test_result, wait_outcome)
-from eduauto.ai import AIError, draft_answer, record_operation
 from eduauto.browser import classroom_page, ensure_browser, ensure_login, stop_browser
 from eduauto.config import load_course_order, load_state, remember_course_order, setup_slot
 from eduauto.course import (choose_course, current_course, ensure_answers_file,
@@ -642,141 +641,6 @@ def prepare_chapter(browser: cdp.Browser, cfg: dict, course, ch: Chapter):
             browser.close_target(classroom_id)
 
 
-def _ai_fill_answer(page: Page, st: dict, lv, ch: Chapter, idx: int, cfg: dict) -> bool:
-    """空答案时让 AI 读当前题面并写入档案；只支持单文件代码/选择题。"""
-    if lv is None or not lv.answer_empty():
-        return True
-    kind = "choice" if st.get("choiceCount", 0) > 0 else "code"
-    try:
-        body = str(page.ws.eval("(document.body&&document.body.innerText)||''") or "")
-    except cdp.CDPError:
-        body = ""
-    if not body.strip():
-        record_operation("fail", f"{ch.name} 第{idx}关：页面题面为空", "error")
-        return False
-    # 代码题必须把当前编辑器模板一起发给模型；否则模型只给函数，丢失
-    # include/main，平台编译会因 cin/cout 未声明而失败。
-    editor = ""
-    if kind == "code":
-        try:
-            editor = str(read_editor_code(page, timeout=5) or "")
-        except (RuntimeError, cdp.CDPError):
-            editor = ""
-    prompt = body[:12000]
-    if editor.strip():
-        prompt += (
-            "\n\n当前编辑器里的原始模板。请以模板为骨架补齐实现，保留 "
-            "include、using 和函数签名；如果模板/平台已经提供 main，不要再定义 "
-            "main（不要造成 main 重定义）；不要输出 Markdown：\n"
-            + editor
-        )
-    answers_path = Path(str(cfg["run"]["answers"]))
-
-    # 多文件关卡：逐文件问 AI，写回 files 子块；不自动提交。
-    if lv.files or lv.multi is True:
-        paths = [str(x.get("path") or "") for x in lv.files
-                 if str(x.get("path") or "").strip()]
-        if not paths:
-            try:
-                paths = list_code_files(page)[0]
-            except (RuntimeError, cdp.CDPError) as e:
-                record_operation("fail", f"{ch.name} 第{idx}关：读取代码文件失败：{e}", "error")
-                return False
-        if not paths:
-            record_operation("skip", f"{ch.name} 第{idx}关：没有代码文件", "skip")
-            return False
-        last = ""
-        for attempt in (1, 2):
-            try:
-                files = []
-                for path in paths:
-                    code = draft_answer(
-                        prompt, cfg, kind="code",
-                        context=f"{ch.name} 第{idx}关 {st.get('name','')} 文件 {path}",
-                    )
-                    files.append((path, code))
-                lv.files = [{"path": p, "answer": c} for p, c in files]
-                payload = answer_to_toml("files", files)
-                changed = write_back_answers(answers_path, {ch.name: {idx: payload}}, force=True)
-                record_operation("answer", f"{ch.name} 第{idx}关 files 尝试{attempt}",
-                                 "ok" if changed else "warn")
-                if changed:
-                    log(f"  · AI 已写入第{idx}关多文件答案（{len(files)} 个文件）")
-                    return True
-                last = "档案写入返回 0"
-            except (AIError, RuntimeError, OSError) as e:
-                last = str(e)
-                record_operation("answer", f"{ch.name} 第{idx}关 files 尝试{attempt}：{last}", "error")
-                log(f"  ! AI 第{idx}关多文件尝试{attempt}失败：{e}")
-        log(f"  ! AI 无法生成第{idx}关多文件答案：{last}")
-        return False
-
-    last = ""
-    for attempt in (1, 2):
-        try:
-            answer = draft_answer(prompt, cfg, kind=kind,
-                                  context=f"{ch.name} 第{idx}关 {st.get('name','')}，共 {st.get('choiceCount', 0)} 题",
-                                  choice_count=int(st.get('choiceCount', 0) or 0) if kind == "choice" else 0)
-            lv.answer = answer
-            payload = answer_to_toml(kind, answer)
-            changed = write_back_answers(answers_path, {ch.name: {idx: payload}}, force=True)
-            record_operation("answer", f"{ch.name} 第{idx}关 {kind} 尝试{attempt}",
-                             "ok" if changed else "warn")
-            if changed:
-                log(f"  · AI 已写入第{idx}关答案（{kind}，{len(str(answer))} 字符）")
-                return True
-            last = "档案写入返回 0"
-        except (AIError, RuntimeError, OSError) as e:
-            last = str(e)
-            record_operation("answer", f"{ch.name} 第{idx}关 {kind} 尝试{attempt}：{last}", "error")
-            log(f"  ! AI 第{idx}关尝试{attempt}失败：{e}")
-    log(f"  ! AI 无法生成第{idx}关答案：{last}")
-    return False
-
-
-def _ai_retry_after_failure(page: Page, st: dict, lv, ch: Chapter, idx: int,
-                            cfg: dict, previous: str, error: str) -> bool:
-    """把评测错误反馈给 AI 再试一次；只支持单文件代码/选择题。"""
-    if lv is None or lv.files or lv.multi is True:
-        return False
-    kind = "choice" if st.get("choiceCount", 0) > 0 else "code"
-    try:
-        body = str(page.ws.eval("(document.body&&document.body.innerText)||''") or "")
-    except cdp.CDPError:
-        body = ""
-    editor = ""
-    if kind == "code":
-        try:
-            editor = str(read_editor_code(page, timeout=5) or "")
-        except (RuntimeError, cdp.CDPError):
-            editor = ""
-    prompt = body[:10000]
-    if editor.strip():
-        prompt += ("\n\n当前编辑器模板（保留 include/using/函数签名；"
-                   "平台已有 main 时不要再定义 main）：\n" + editor)
-    if previous.strip():
-        prompt += "\n\n上一次 AI 提交的答案：\n" + previous[:8000]
-    if error.strip():
-        prompt += "\n\n上一次评测失败信息（请修正）：\n" + error[-4000:]
-    try:
-        answer = draft_answer(
-            prompt, cfg, kind=kind,
-            context=f"{ch.name} 第{idx}关 {st.get('name','')} AI 二次修正",
-            choice_count=int(st.get("choiceCount", 0) or 0) if kind == "choice" else 0,
-        )
-        lv.answer = answer
-        changed = write_back_answers(
-            Path(str(cfg["run"]["answers"])), {ch.name: {idx: answer_to_toml(kind, answer)}},
-            force=True,
-        )
-        record_operation("retry", f"{ch.name} 第{idx}关 {kind}", "ok" if changed else "warn")
-        return bool(changed)
-    except (AIError, RuntimeError, OSError) as e:
-        record_operation("retry", f"{ch.name} 第{idx}关：{e}", "error")
-        log(f"  ! AI 二次修正失败：{e}")
-        return False
-
-
 def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                     ch: Chapter, status: list[dict],
                     stats: "dict | None" = None,
@@ -832,7 +696,6 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
             die(f"章节「{ch.name}」预加载页未能读到关卡信息。")
         log(f"  从第{st.get('index')}关开始：{st.get('name')}")
         guard = 0
-        ai_retries: set[int] = set()
         while guard < 50:
             guard += 1
             t_level = time.time()
@@ -862,9 +725,6 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                 continue
 
             is_fill_page = st.get("fillCount", 0) > 0 and st.get("choiceInputs", 0) == 0
-            # AI 自动补空答案（只处理单文件代码/选择题；填空题不支持 AI）
-            if cfg.get("run", {}).get("ai") and not is_fill_page:
-                _ai_fill_answer(page, st, lv, ch, idx, cfg)
 
             # 作答
             if st.get("hasEditor") and lv.multi is False and not lv.files:
@@ -956,18 +816,6 @@ def process_chapter(browser: cdp.Browser, classroom: Page, cfg: dict,
                 die(f"第{idx}关「{lname}」点评测后未检测到响应（可能仍在冷却或被遮挡），已暂停。")
             outcome = wait_outcome(page, ctx, float(cfg["run"]["eval_timeout"]))
             log(f"    结果：{outcome['kind']}（{outcome['detail']}）")
-            if outcome["kind"] in ("fail", "timeout") and cfg.get("run", {}).get("ai") \
-                    and idx not in ai_retries:
-                ai_retries.add(idx)
-                try:
-                    err = str(page.ws.eval("(document.body&&document.body.innerText)||''") or "")[-5000:]
-                except cdp.CDPError:
-                    err = str(outcome.get("detail") or "")
-                log(f"  · AI 首次答案失败，带着错误信息重试第{idx}关…")
-                if _ai_retry_after_failure(page, st, lv, ch, idx, cfg,
-                                           str(lv.answer or ""), err):
-                    log("  · AI 已写入二次答案，重新评测")
-                    continue
             if outcome["kind"] == "fail":
                 stats["failed"] += 1
                 die(f"第{idx}关「{lname}」评测未通过，已暂停。\n"
@@ -1143,8 +991,6 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
     if not 0 < login_timeout <= 600:
         die("login_timeout 必须在 (0, 600] 秒")
     cfg.setdefault("run", {})["login_timeout"] = login_timeout
-    if hasattr(args, "ai"):
-        cfg["run"]["ai"] = bool(getattr(args, "ai"))
     answers_path = course.answers or find_answers_file(cfg, course.code)
     if answers_path is None:
         die(f"课程「{course.name}」还没有答案档案：先 python3 答题.py cd {course.name}")
@@ -1228,7 +1074,7 @@ def _run_selected_course(args, cfg: dict, browser, course) -> int:
             results[ch.name] = {"done": 0, "skipped": len(ch.levels), "failed": 0}
             return
         missing = [lv.name for lv in to_run if lv.answer_empty()]
-        if missing and not cfg.get("run", {}).get("ai"):
+        if missing:
             if prepared is not None:
                 browser.close_target(prepared[1]["id"])
             log(f"  ! 本章缺答案，跳过整章：{'、'.join(missing)}")
